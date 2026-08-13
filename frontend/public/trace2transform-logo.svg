@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1420 360" role="img" aria-label="Trace2Transform">
+  <title>Trace2Transform</title>
+  <defs>
+    <linearGradient id="blue" x1="26" y1="62" x2="455" y2="292" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#041b44" />
+      <stop offset="0.42" stop-color="#0a75b7" />
+      <stop offset="1" stop-color="#0fc0b7" />
+    </linearGradient>
+    <linearGradient id="green" x1="398" y1="80" x2="602" y2="278" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7fe23a" />
+      <stop offset="1" stop-color="#1ed190" />
+    </linearGradient>
+    <linearGradient id="word" x1="625" y1="112" x2="1380" y2="238" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#06295f" />
+      <stop offset="0.5" stop-color="#0b3478" />
+      <stop offset="1" stop-color="#102e6e" />
+    </linearGradient>
+    <linearGradient id="two" x1="888" y1="112" x2="964" y2="232" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#10c9a9" />
+      <stop offset="1" stop-color="#0aa9c9" />
+    </linearGradient>
+    <filter id="shadow" x="-8%" y="-16%" width="116%" height="132%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#031225" flood-opacity="0.28" />
+    </filter>
+  </defs>
+
+  <g filter="url(#shadow)">
+    <rect x="24" y="88" width="44" height="44" rx="2" fill="#082b66" />
+    <rect x="91" y="88" width="44" height="44" rx="2" fill="#0a367a" />
+    <rect x="24" y="158" width="44" height="44" rx="2" fill="#082b66" />
+    <rect x="91" y="158" width="44" height="44" rx="2" fill="#0a367a" />
+    <rect x="24" y="228" width="44" height="44" rx="2" fill="#082b66" />
+    <rect x="91" y="228" width="44" height="44" rx="2" fill="#0a367a" />
+
+    <path d="M141 110h38c38 0 51 45 95 56l32 8" fill="none" stroke="url(#blue)" stroke-width="10" stroke-linecap="round" />
+    <path d="M141 180h166" fill="none" stroke="url(#blue)" stroke-width="10" stroke-linecap="round" />
+    <path d="M141 250h41c40 0 55-61 109-72" fill="none" stroke="url(#blue)" stroke-width="10" stroke-linecap="round" />
+    <path d="M249 285c34-48 70-74 120-82" fill="none" stroke="url(#blue)" stroke-width="10" stroke-linecap="round" />
+
+    <path d="M184 98c69-92 193-98 254-8" fill="none" stroke="url(#blue)" stroke-width="23" stroke-linecap="butt" />
+    <path d="M184 262c69 92 193 98 254 8" fill="none" stroke="url(#blue)" stroke-width="23" stroke-linecap="butt" />
+
+    <path d="M374 164c42 0 64-15 86-52 18-30 45-45 89-45h13" fill="none" stroke="url(#green)" stroke-width="14" stroke-linecap="round" />
+    <path d="M377 180h176" fill="none" stroke="url(#green)" stroke-width="14" stroke-linecap="round" />
+    <path d="M374 196c42 0 64 15 86 52 18 30 45 45 89 45h13" fill="none" stroke="url(#green)" stroke-width="14" stroke-linecap="round" />
+
+    <path d="M551 54 602 89l-51 35Z" fill="#79df3c" />
+    <path d="M551 145 602 180l-51 35Z" fill="#65d83e" />
+    <path d="M551 236 602 271l-51 35Z" fill="#45d473" />
+    <circle cx="604" cy="89" r="10" fill="#7fe23a" />
+    <circle cx="604" cy="180" r="10" fill="#6bdd3e" />
+    <circle cx="604" cy="271" r="10" fill="#55d66b" />
+
+    <circle cx="179" cy="110" r="13" fill="#0b68aa" />
+    <circle cx="226" cy="180" r="13" fill="#0b8dbd" />
+    <circle cx="179" cy="250" r="13" fill="#0b68aa" />
+    <circle cx="248" cy="288" r="11" fill="#0b68aa" />
+    <circle cx="520" cy="180" r="12" fill="#25cf8b" />
+
+    <text x="358" y="232" fill="#0dc1b0" font-family="Arial Black, Arial, sans-serif" font-size="102" font-weight="900" text-anchor="middle">2</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <text x="625" y="228" fill="url(#word)" font-family="Arial Black, Arial, sans-serif" font-size="108" font-weight="900" letter-spacing="-1">Trace</text>
+    <text x="889" y="228" fill="url(#two)" font-family="Arial Black, Arial, sans-serif" font-size="108" font-weight="900">2</text>
+    <text x="958" y="228" fill="url(#word)" font-family="Arial Black, Arial, sans-serif" font-size="108" font-weight="900" letter-spacing="-1">Transform</text>
+  </g>
+</svg>

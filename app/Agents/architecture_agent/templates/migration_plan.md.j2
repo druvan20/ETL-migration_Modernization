@@ -1,0 +1,64 @@
+# {{ title }}
+
+## Run Context
+
+- Run ID: `{{ run_id }}`
+- Blueprint version: `{{ blueprint.blueprint_version }}`
+- Review iteration: `{{ review_iteration }}`
+
+## Executive Summary
+
+{{ executive_summary }}
+
+{% if architecture_reasoning_md %}
+## Architecture Reasoning
+
+{{ architecture_reasoning_md }}
+
+{% endif %}
+## Migration Blueprint
+
+{% for phase_key, phase in blueprint.phases.items() %}
+### {{ phase_key }}: {{ phase.name }}
+
+{{ phase.description }}
+
+{% if phase.objectives %}
+Objectives:
+{% for objective in phase.objectives %}
+- {{ objective }}
+{% endfor %}
+{% endif %}
+
+{% endfor %}
+## Phased Migration Plan
+
+{{ phased_plan_body_md }}
+
+## Implementation Readiness Controls
+
+{{ implementation_readiness_md }}
+
+## Environment Topology
+
+{{ env_topology_md }}
+
+## Architecture Diagrams
+
+{% for diagram_key, diagram in diagrams_mermaid.items() %}
+### {{ diagram_key | replace("_", " ") | title }}
+
+```mermaid
+{{ diagram }}
+```
+
+{% endfor %}
+## Safety, Rollback, And Validation
+
+{{ safety_md }}
+
+## Source References
+
+{% for label, ref in source_refs.items() %}
+- {{ label }}: `{{ ref }}`
+{% endfor %}

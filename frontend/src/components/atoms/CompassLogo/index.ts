@@ -1,0 +1,1 @@
+export { CompassLogo } from './CompassLogo';

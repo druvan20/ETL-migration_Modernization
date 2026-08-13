@@ -1,0 +1,49 @@
+.icon {
+  align-items: center;
+  border-radius: 50%;
+  display: inline-flex;
+  flex: 0 0 3.5rem;
+  font-size: 1.85rem;
+  height: 3.5rem;
+  justify-content: center;
+  width: 3.5rem;
+}
+
+.completed {
+  background: #ecfdf3;
+  color: $color-success;
+}
+
+.draft {
+  background: $color-surface;
+  color: $color-text-muted;
+}
+
+.review {
+  background: #fef3c7;
+  color: $color-warning;
+}
+
+.running {
+  background: $color-primary-soft;
+  color: $color-info;
+}
+
+.failed {
+  background: #fee4e2;
+  color: $color-danger;
+}
+
+.blocked {
+  background: #fef3c7;
+  color: $color-review;
+}
+
+@media (max-width: 620px) {
+  .icon {
+    flex-basis: 2.75rem;
+    font-size: 1.55rem;
+    height: 2.75rem;
+    width: 2.75rem;
+  }
+}

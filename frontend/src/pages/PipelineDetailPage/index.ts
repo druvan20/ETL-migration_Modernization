@@ -1,0 +1,1 @@
+export { PipelineDetailPage } from './PipelineDetailPage';

@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0.0",
+  "pipeline_id": "broken_pipeline",
+  "legacy_sources": [],
+  "transformation_steps": [],
+  "schema_inventory": [],
+  "business_rules": []
+}

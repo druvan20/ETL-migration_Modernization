@@ -1,0 +1,407 @@
+.navbar {
+  align-items: center;
+  background: $color-white;
+  border-bottom: 1px solid $color-border;
+  box-shadow: $shadow-xs;
+  color: $color-text;
+  display: grid;
+  gap: $space-5;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 4.75rem;
+  padding: $space-3 clamp($space-5, 3vw, 2.75rem);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.brand {
+  align-items: center;
+  display: flex;
+  min-width: 0;
+}
+
+.brandButton {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: $radius-xs;
+  color: $color-text;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  gap: $space-3;
+  justify-content: flex-start;
+  letter-spacing: 0;
+  min-height: 3.5rem;
+  padding: $space-1 $space-2;
+  text-align: left;
+}
+
+.brandMark {
+  display: block;
+  flex: 0 0 auto;
+  height: clamp(2.65rem, 4vw, 3.3rem);
+  object-fit: contain;
+  width: clamp(4.65rem, 7.5vw, 5.9rem);
+}
+
+.brandText {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+
+  strong,
+  span {
+    line-height: 1;
+  }
+
+  strong {
+    color: $color-text;
+    font-size: clamp(1.3rem, 2vw, 1.7rem);
+    font-weight: $font-weight-semibold;
+    white-space: nowrap;
+  }
+
+  span {
+    color: $color-text-muted;
+    font-size: 0.78rem;
+    font-weight: $font-weight-medium;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+}
+
+.iconButton,
+.profileButton {
+  align-items: center;
+  border: 0;
+  color: $color-text;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.userActions {
+  align-items: center;
+  display: flex;
+  gap: $space-4;
+  justify-content: flex-end;
+}
+
+.notificationArea {
+  position: relative;
+}
+
+.iconButton {
+  background: transparent;
+  border-radius: $radius-xs;
+  font-size: 1.65rem;
+  justify-content: center;
+  min-height: 2.5rem;
+  position: relative;
+  width: 2.5rem;
+
+  span {
+    background: $color-info;
+    border-radius: 50%;
+    color: $color-white;
+    display: inline-flex;
+    font-size: 0.72rem;
+    font-weight: $font-weight-semibold;
+    height: 1.18rem;
+    justify-content: center;
+    line-height: 1;
+    min-width: 1.18rem;
+    padding: 0 0.25rem;
+    position: absolute;
+    right: 0.1rem;
+    top: 0.1rem;
+    align-items: center;
+  }
+}
+
+.brandButton:hover,
+.brandButton:focus-visible,
+.iconButton:hover,
+.iconButton:focus-visible {
+  background: $color-surface;
+  color: $color-primary;
+  box-shadow: $shadow-xs;
+  outline: 0;
+  transform: translateY(-1px);
+}
+
+.brandButton:active,
+.iconButton:active {
+  box-shadow: none;
+  transform: translateY(0);
+}
+
+.notificationPanel {
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  box-shadow: $shadow-sm;
+  color: $color-text;
+  display: grid;
+  gap: $space-3;
+  max-height: min(34rem, calc(100vh - 7rem));
+  overflow: auto;
+  padding: $space-4;
+  position: absolute;
+  right: 0;
+  top: calc(100% + $space-3);
+  width: min(27rem, calc(100vw - 2rem));
+  z-index: 20;
+}
+
+.notificationHeader {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+
+  strong {
+    font-size: 1.1rem;
+  }
+
+  span {
+    color: $color-text-muted;
+    font-size: 0.9rem;
+    font-weight: $font-weight-medium;
+  }
+}
+
+.notificationList {
+  display: grid;
+  gap: $space-3;
+}
+
+.notificationItem {
+  align-items: start;
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  display: grid;
+  gap: $space-3;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: $space-3;
+
+  > svg {
+    color: $color-primary;
+    font-size: 1.4rem;
+    margin-top: 0.2rem;
+  }
+
+  div {
+    display: grid;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  strong,
+  p,
+  span {
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    color: $color-text;
+  }
+
+  p,
+  span {
+    margin: 0;
+  }
+
+  p {
+    font-weight: $font-weight-medium;
+  }
+
+  span {
+    color: $color-text-muted;
+    line-height: 1.35;
+  }
+
+  button {
+    background: $color-primary;
+    border: 1px solid $color-primary;
+    border-radius: $radius-xs;
+    color: $color-white;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: $font-weight-semibold;
+    min-height: 2.35rem;
+    padding: 0 $space-3;
+    transition:
+      box-shadow 160ms ease,
+      filter 160ms ease,
+      transform 160ms ease;
+    white-space: nowrap;
+
+    &:hover,
+    &:focus-visible {
+      box-shadow: $shadow-xs;
+      filter: saturate(1.05) brightness(0.96);
+      outline: 0;
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      box-shadow: none;
+      transform: translateY(0);
+    }
+  }
+}
+
+.reviewNotification {
+  background: $color-warning-soft;
+  border-color: rgba($color-warning, 0.45);
+
+  > svg {
+    color: $color-warning;
+  }
+
+  button {
+    background: $color-warning;
+    border-color: $color-warning;
+  }
+}
+
+.runningNotification {
+  background: $color-primary-soft;
+  border-color: rgba($color-info, 0.35);
+
+  > svg {
+    color: $color-info;
+  }
+
+  button {
+    background: $color-info;
+    border-color: $color-info;
+  }
+}
+
+.failedNotification {
+  background: #fef2f2;
+  border-color: rgba($color-danger, 0.35);
+
+  > svg {
+    color: $color-danger;
+  }
+
+  button {
+    background: $color-danger;
+    border-color: $color-danger;
+  }
+}
+
+.emptyNotifications {
+  color: $color-text-muted;
+  margin: 0;
+  padding: $space-3;
+}
+
+.divider {
+  background: $color-border;
+  height: 2.45rem;
+  width: 1px;
+}
+
+.profileButton {
+  background: transparent;
+  border-radius: $radius-xs;
+  gap: $space-3;
+  font-size: 0.95rem;
+  font-weight: $font-weight-medium;
+  min-height: 2.75rem;
+  padding: 0 $space-2;
+
+  span {
+    align-items: center;
+    background: $color-primary-soft;
+    border: 1px solid rgba($color-primary, 0.24);
+    border-radius: 50%;
+    color: $color-primary;
+    display: inline-flex;
+    flex: 0 0 2.45rem;
+    height: 2.45rem;
+    justify-content: center;
+  }
+}
+
+.profileButton:hover,
+.profileButton:focus-visible {
+  background: $color-surface;
+  box-shadow: $shadow-xs;
+  outline: 0;
+  transform: translateY(-1px);
+}
+
+.profileButton:active {
+  box-shadow: none;
+  transform: translateY(0);
+}
+
+@media (max-width: 1120px) {
+  .navbar {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .navbar {
+    gap: $space-4;
+    min-height: auto;
+  }
+
+  .brandButton {
+    gap: $space-2;
+    min-height: 2.75rem;
+    padding: $space-1;
+  }
+
+  .brandMark {
+    height: 2.45rem;
+    width: 4.25rem;
+  }
+
+  .brandText {
+    strong {
+      font-size: clamp(1.18rem, 4.8vw, 1.42rem);
+    }
+
+    span {
+      font-size: 0.72rem;
+    }
+  }
+
+  .profileButton {
+    font-size: 0.9rem;
+  }
+
+  .divider {
+    display: none;
+  }
+
+  .notificationPanel {
+    right: -5.5rem;
+    width: min(24rem, calc(100vw - 2rem));
+  }
+
+  .notificationItem {
+    grid-template-columns: auto minmax(0, 1fr);
+
+    button {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+}

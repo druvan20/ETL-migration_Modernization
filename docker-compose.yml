@@ -1,0 +1,44 @@
+services:
+  phoenix:
+    build: .
+    container_name: mmis-phoenix
+    init: true
+    command: ["phoenix", "serve"]
+    environment:
+      PHOENIX_HOST: "0.0.0.0"
+      PHOENIX_PORT: "6006"
+    ports:
+      - "6006:6006"
+    volumes:
+      - phoenix-data:/root/.phoenix
+
+  mmis-api:
+    build: .
+    container_name: mmis-api
+    init: true
+    ports:
+      - "8000:8000"
+    environment:
+      PHOENIX_ENABLED: "true"
+      PHOENIX_ENDPOINT: http://phoenix:6006/v1/traces
+      PHOENIX_PROJECT_NAME: etl-migration-intelligence
+      BA_AGENT_ENABLE_LLM: "true"
+      AGENT4_ENABLE_LLM_GENERATION: "true"
+      AGENT5_LLM_ENABLED: "true"
+      AGENT5_SEMANTIC_ENHANCEMENT_ENABLED: "true"
+      AGENT5_SEMANTIC_ENHANCEMENT_ROUNDS: "2"
+      AGENT5_SEMANTIC_ENHANCEMENT_WORKERS: "3"
+      AGENT5_LLM_COVERAGE_AUDIT_ENABLED: "true"
+      AGENT5_LLM_STRICT: "false"
+      AGENT5_STRICT_TEST_COVERAGE_GATE: "false"
+      MMIS_BROWSE_ROOTS: "/sources"
+    env_file:
+      - .env
+    depends_on:
+      - phoenix
+    volumes:
+      - .:/app
+      - ${MMIS_LOCAL_SOURCE_ROOT:-C:/Users/sasadhu}:/sources:ro
+
+volumes:
+  phoenix-data:

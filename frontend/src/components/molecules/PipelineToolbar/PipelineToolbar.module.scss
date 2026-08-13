@@ -1,0 +1,127 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-5;
+}
+
+.search,
+.filter {
+  align-items: center;
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  box-shadow: $shadow-xs;
+  display: inline-flex;
+  min-height: 3.1rem;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.search {
+  color: $color-text-muted;
+  flex: 1 1 22rem;
+  gap: $space-3;
+  max-width: 31rem;
+  padding: 0 $space-4;
+
+  input {
+    border: 0;
+    color: $color-text;
+    flex: 1;
+    font: inherit;
+    font-size: 0.95rem;
+    min-width: 0;
+    outline: 0;
+  }
+}
+
+.filter {
+  color: $color-text;
+  font: inherit;
+  font-size: 0.93rem;
+  gap: $space-2;
+  justify-content: space-between;
+  flex: 0 0 10.5rem;
+  max-width: 10.5rem;
+  min-width: 10.5rem;
+  overflow: hidden;
+  padding: 0 $space-3;
+  position: relative;
+  width: 10.5rem;
+
+  span {
+    color: $color-text-muted;
+    flex: 0 0 auto;
+    font-size: 0.82rem;
+    font-weight: $font-weight-medium;
+    text-transform: uppercase;
+  }
+
+  select {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: $color-text;
+    cursor: pointer;
+    flex: 1 1 auto;
+    font: inherit;
+    font-size: 0.96rem;
+    font-weight: $font-weight-semibold;
+    min-height: 3rem;
+    min-width: 0;
+    outline: 0;
+    padding: 0 1.55rem 0 $space-1;
+    position: relative;
+    text-overflow: ellipsis;
+    z-index: 1;
+  }
+
+  &::after {
+    border-bottom: 2px solid $color-text-muted;
+    border-right: 2px solid $color-text-muted;
+    content: '';
+    height: 0.48rem;
+    pointer-events: none;
+    position: absolute;
+    right: $space-3;
+    top: 50%;
+    transform: translateY(-65%) rotate(45deg);
+    width: 0.48rem;
+    z-index: 0;
+  }
+
+  &:focus-within,
+  &:hover {
+    border-color: rgba($color-primary, 0.45);
+    box-shadow: 0 0 0 3px rgba($color-primary, 0.12), $shadow-xs;
+  }
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+}
+
+@media (max-width: 620px) {
+  .toolbar {
+    gap: $space-3;
+  }
+
+  .search,
+  .filter {
+    width: 100%;
+  }
+
+  .search {
+    max-width: none;
+  }
+
+  .filter {
+    justify-content: flex-start;
+
+    select {
+      flex: 1;
+    }
+  }
+}

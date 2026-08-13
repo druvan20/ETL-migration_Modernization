@@ -1,0 +1,36 @@
+.footer {
+  align-items: center;
+  color: $color-footer-text;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.92rem;
+  gap: $space-4;
+  justify-content: center;
+  min-height: 5.8rem;
+  padding: $space-5;
+  position: absolute;
+  inset: auto 0 0;
+
+  a {
+    color: $color-link;
+    font-weight: $font-weight-medium;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+    }
+
+    &:focus-visible {
+      border-radius: 0.25rem;
+      outline: 3px solid rgba($color-primary, 0.24);
+      outline-offset: 3px;
+    }
+  }
+}
+
+@media (max-width: 520px) {
+  .footer {
+    gap: $space-2 $space-3;
+  }
+}

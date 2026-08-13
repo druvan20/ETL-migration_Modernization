@@ -1,0 +1,5 @@
+To start docker : Run docker compose up --build
+Visit http://localhost:8000 — you should see {"message": "MMIS backend is running"}
+Visit http://localhost:8000/docs — Swagger UI should load
+
+To stop docker  : docker compose down

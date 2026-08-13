@@ -1,0 +1,47 @@
+.page {
+  display: grid;
+  gap: $space-5;
+}
+
+.breadcrumb {
+  align-items: center;
+  color: $color-primary-strong;
+  display: flex;
+  font-size: 1.05rem;
+  gap: $space-3;
+
+  [role='img'] {
+    filter: none;
+    height: 1.55rem;
+    width: 1.55rem;
+  }
+
+  button {
+    background: transparent;
+    border: 0;
+    color: $color-primary-strong;
+    cursor: pointer;
+    font: inherit;
+    font-weight: $font-weight-medium;
+    padding: 0;
+    transition:
+      color 160ms ease,
+      transform 160ms ease;
+  }
+
+  button:hover,
+  button:focus-visible {
+    color: $color-primary;
+    outline: 0;
+    text-decoration: underline;
+    transform: translateY(-1px);
+  }
+
+  button:active {
+    transform: translateY(0);
+  }
+
+  strong {
+    font-weight: 500;
+  }
+}

@@ -1,0 +1,20 @@
+.layout {
+  background: $color-background;
+  min-height: 100vh;
+}
+
+.body {
+  align-items: start;
+  min-height: calc(100vh - 4.75rem);
+}
+
+.content {
+  min-width: 0;
+  padding: $space-6 clamp($space-5, 3vw, 2.75rem) 2.4rem;
+}
+
+@media (max-width: 980px) {
+  .content {
+    padding-top: $space-6;
+  }
+}

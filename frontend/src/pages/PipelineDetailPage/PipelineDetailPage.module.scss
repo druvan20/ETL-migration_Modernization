@@ -1,0 +1,4398 @@
+@property --stage-running-angle {
+  inherits: false;
+  initial-value: 0deg;
+  syntax: '<angle>';
+}
+
+@keyframes stageRunningOutline {
+  to {
+    --stage-running-angle: 360deg;
+  }
+}
+
+.page {
+  display: grid;
+  gap: $space-5;
+}
+
+.topbar,
+.detailHeader,
+.phaseHeader {
+  align-items: flex-start;
+  display: flex;
+  gap: $space-4;
+  justify-content: space-between;
+}
+
+.backButton,
+.refreshButton,
+.primaryButton,
+.actionRequired button,
+.secondaryInlineButton,
+.formActions button {
+  align-items: center;
+  border-radius: $radius-xs;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: $font-weight-semibold;
+  gap: $space-2;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 $space-4;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.backButton,
+.refreshButton,
+.secondaryInlineButton,
+.formActions button:first-child {
+  background: $color-white;
+  border: 1px solid $color-border-strong;
+  color: $color-primary;
+}
+
+.refreshButton:disabled,
+.formActions button:disabled,
+.primaryButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.primaryButton,
+.actionRequired button,
+.formActions button:last-child {
+  background: $color-primary;
+  border: 1px solid $color-primary;
+  color: $color-white;
+}
+
+.backButton:not(:disabled):hover,
+.refreshButton:not(:disabled):hover,
+.secondaryInlineButton:not(:disabled):hover,
+.formActions button:first-child:not(:disabled):hover {
+  background: $color-primary-soft;
+  border-color: $color-primary;
+  box-shadow: $shadow-xs;
+  transform: translateY(-1px);
+}
+
+.primaryButton:not(:disabled):hover,
+.actionRequired button:hover,
+.formActions button:last-child:not(:disabled):hover {
+  background: $color-primary-strong;
+  border-color: $color-primary-strong;
+  box-shadow: $shadow-sm;
+  transform: translateY(-1px);
+}
+
+.backButton:focus-visible,
+.refreshButton:focus-visible,
+.primaryButton:focus-visible,
+.actionRequired button:focus-visible,
+.secondaryInlineButton:focus-visible,
+.formActions button:focus-visible {
+  box-shadow: 0 0 0 3px rgba($color-primary, 0.18);
+  outline: 0;
+}
+
+.backButton:active,
+.refreshButton:active,
+.primaryButton:active,
+.actionRequired button:active,
+.secondaryInlineButton:active,
+.formActions button:active {
+  box-shadow: none;
+  transform: translateY(0);
+}
+
+.refreshButton:disabled,
+.formActions button:disabled,
+.primaryButton:disabled {
+  box-shadow: none;
+  transform: none;
+}
+
+.phaseBreadcrumb {
+  align-items: center;
+  color: $color-text;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+
+  button {
+    background: transparent;
+    border: 0;
+    color: $color-primary;
+    cursor: pointer;
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    padding: 0;
+  }
+
+  span {
+    color: $color-text;
+    font-weight: $font-weight-semibold;
+  }
+
+  svg {
+    color: $color-text-muted;
+  }
+}
+
+.detail,
+.phasePanel,
+.reviewPanel {
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  box-shadow: $shadow-xs;
+  display: grid;
+  gap: $space-5;
+  padding: $space-6;
+}
+
+.phasePanel {
+  border-left-width: 0.35rem;
+}
+
+.idlePhasePanel {
+  border-left-color: $color-border-strong;
+}
+
+.runningPhasePanel {
+  border-left-color: $color-info;
+  box-shadow: 0 1rem 2rem rgba($color-info, 0.08);
+}
+
+.completedPhasePanel {
+  border-left-color: $color-success;
+  box-shadow: 0 1rem 2rem rgba($color-success, 0.08);
+}
+
+.hitlPhasePanel {
+  border-left-color: $color-warning;
+  box-shadow: 0 1rem 2rem rgba($color-warning, 0.1);
+}
+
+.terminatedPhasePanel {
+  border-left-color: $color-danger;
+  box-shadow: 0 1rem 2rem rgba($color-danger, 0.08);
+}
+
+.detailHeader,
+.phaseHeader {
+  p,
+  span {
+    color: $color-text-muted;
+    margin: 0;
+  }
+
+  p {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+    line-height: 1.5;
+  }
+
+  h1 {
+    color: $color-text;
+    font-size: clamp(1.45rem, 2.4vw, 2rem);
+    margin: 0 0 $space-2;
+  }
+}
+
+.phaseHeaderRight {
+  align-items: flex-end;
+  display: grid;
+  gap: $space-3;
+  justify-items: end;
+}
+
+.phaseStateBadge {
+  align-items: center;
+  border: 1px solid $color-border;
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 0.84rem;
+  font-weight: $font-weight-semibold;
+  min-height: 2rem;
+  padding: 0 $space-3;
+  text-transform: uppercase;
+}
+
+.idlePhaseState {
+  background: $color-surface;
+  color: $color-text-muted;
+}
+
+.runningPhaseState {
+  background: rgba($color-info, 0.12);
+  border-color: rgba($color-info, 0.3);
+  color: $color-info;
+}
+
+.completedPhaseState {
+  background: rgba($color-success, 0.12);
+  border-color: rgba($color-success, 0.3);
+  color: $color-success;
+}
+
+.hitlPhaseState {
+  background: $color-warning-soft;
+  border-color: rgba($color-warning, 0.35);
+  color: $color-warning;
+}
+
+.terminatedPhaseState {
+  background: rgba($color-danger, 0.1);
+  border-color: rgba($color-danger, 0.3);
+  color: $color-danger;
+}
+
+.statusBadge {
+  align-items: center;
+  border-radius: 999px;
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-weight: $font-weight-semibold;
+  min-height: 2.3rem;
+  padding: 0 $space-4;
+  text-transform: uppercase;
+}
+
+.draftBadge {
+  background: $color-surface;
+  color: $color-text-muted;
+}
+
+.runningBadge {
+  background: rgba($color-info, 0.12);
+  color: $color-info;
+}
+
+.reviewBadge {
+  background: $color-warning-soft;
+  color: $color-warning;
+}
+
+.completedBadge {
+  background: rgba($color-success, 0.12);
+  color: $color-success;
+}
+
+.failedBadge,
+.blockedBadge {
+  background: rgba($color-danger, 0.1);
+  color: $color-danger;
+}
+
+.statusGrid,
+.reviewGateSummary {
+  display: grid;
+  gap: $space-4;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.metric {
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  box-shadow: $shadow-xs;
+  display: grid;
+  gap: $space-2;
+  min-height: 6rem;
+  padding: $space-4;
+
+  span {
+    color: $color-text-muted;
+    font-weight: $font-weight-semibold;
+  }
+
+  strong {
+    color: $color-text;
+    font-size: 1.1rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+.dangerMetric {
+  background: rgba($color-danger, 0.06);
+  border-color: rgba($color-danger, 0.42);
+
+  strong {
+    color: $color-danger;
+  }
+}
+
+.successMetric {
+  background: rgba($color-success, 0.08);
+  border-color: rgba($color-success, 0.34);
+
+  strong {
+    color: $color-success;
+  }
+}
+
+.warningMetric {
+  background: $color-warning-soft;
+  border-color: rgba($color-warning, 0.42);
+
+  strong {
+    color: $color-warning;
+  }
+}
+
+.infoMetric {
+  background: rgba($color-info, 0.07);
+  border-color: rgba($color-info, 0.32);
+
+  strong {
+    color: $color-info;
+  }
+}
+
+.progressPanel,
+.tablePanel,
+.liveOutputPanel,
+.orchestrator,
+.actionRequired,
+.errorPanel,
+.decisionForm,
+.classificationPanel {
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  display: grid;
+  gap: $space-4;
+  padding: $space-5;
+}
+
+.progressPanel h2,
+.tablePanel h2,
+.liveOutputPanel h2,
+.decisionForm h2,
+.classificationPanel h2 {
+  color: $color-text;
+  font-size: 1.08rem;
+  margin: 0;
+}
+
+.constrainedTablePanel {
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.workflowFlow {
+  display: grid;
+  gap: 4.75rem 3.75rem;
+  grid-template-columns: repeat(4, minmax(11.5rem, 1fr));
+  padding: $space-2 $space-4 $space-3;
+}
+
+.workflowStep {
+  min-width: 0;
+  position: relative;
+}
+
+.stageCard {
+  align-items: center;
+  background: $color-white;
+  border: 1px solid $color-border-strong;
+  border-radius: $radius-xs;
+  box-shadow: 0 0.75rem 1.8rem rgba($color-text, 0.04);
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  font: inherit;
+  gap: $space-4;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: 6.35rem;
+  padding: $space-4;
+  position: relative;
+  text-align: left;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+  width: 100%;
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &:not(:disabled):hover,
+  &:not(:disabled):focus-visible {
+    border-color: rgba($color-primary, 0.5);
+    box-shadow: 0 1rem 2.25rem rgba($color-primary, 0.12);
+    transform: translateY(-1px);
+  }
+
+  strong,
+  small,
+  em {
+    display: block;
+  }
+
+  strong {
+    color: $color-text;
+    font-size: 1.02rem;
+  }
+
+  small {
+    color: $color-text-muted;
+    line-height: 1.35;
+    margin-top: $space-1;
+  }
+
+  em {
+    color: $color-primary;
+    font-style: normal;
+    font-weight: $font-weight-semibold;
+    line-height: 1.35;
+    margin-top: $space-2;
+  }
+}
+
+.stageIcon {
+  align-items: center;
+  border: 2px solid $color-border-strong;
+  border-radius: 50%;
+  color: $color-text-muted;
+  display: inline-flex;
+  flex: 0 0 3rem;
+  font-size: 1.45rem;
+  height: 3rem;
+  justify-content: center;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+  width: 3rem;
+}
+
+.stageText {
+  min-width: 0;
+}
+
+.stageConnector {
+  align-items: center;
+  color: $color-border-strong;
+  display: flex;
+  left: calc(100% + 0.85rem);
+  position: absolute;
+  right: -2.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+
+  &::before {
+    border-top: 2px dotted currentColor;
+    content: '';
+    flex: 1 1 auto;
+    min-width: 1.35rem;
+  }
+
+  svg {
+    flex: 0 0 auto;
+    margin-left: $space-1;
+  }
+}
+
+.rowBreakConnector {
+  --row-break-drop: 1.45rem;
+
+  background:
+    repeating-linear-gradient(to bottom, currentColor 0 0.18rem, transparent 0.18rem 0.42rem) right top / 2px var(--row-break-drop)
+      no-repeat,
+    repeating-linear-gradient(to right, currentColor 0 0.42rem, transparent 0.42rem 0.68rem) left var(--row-break-drop) / 100% 2px
+      no-repeat,
+    repeating-linear-gradient(to bottom, currentColor 0 0.18rem, transparent 0.18rem 0.42rem) left var(--row-break-drop) / 2px 0.7rem
+      no-repeat;
+  display: block;
+  height: 2.9rem;
+  left: auto;
+  right: 50%;
+  top: calc(100% + 0.65rem);
+  transform: none;
+  width: calc(300% + 11.25rem);
+
+  &::before {
+    display: none;
+  }
+
+  &::after {
+    display: none;
+  }
+
+  svg {
+    background: $color-white;
+    left: -0.55rem;
+    margin-left: 0;
+    position: absolute;
+    top: 1.88rem;
+    transform: rotate(90deg);
+    z-index: 1;
+  }
+}
+
+.completeStage {
+  background: rgba($color-success, 0.05);
+  border-color: rgba($color-success, 0.78);
+
+  .stageIcon {
+    background: #ecfdf3;
+    border-color: rgba($color-success, 0.25);
+    color: $color-success;
+  }
+
+  em {
+    color: $color-success;
+  }
+}
+
+.runningStage {
+  background: rgba($color-success, 0.06);
+  border-color: rgba($color-success, 0.82);
+  box-shadow:
+    0 1rem 2.4rem rgba($color-success, 0.1),
+    0 0 0 0.22rem rgba($color-success, 0.08);
+  isolation: isolate;
+  overflow: hidden;
+
+  &::after {
+    animation: stageRunningOutline 1.45s linear infinite;
+    background: conic-gradient(
+      from var(--stage-running-angle),
+      rgba($color-success, 0.08),
+      rgba($color-success, 0.2),
+      rgba($color-success, 0.96),
+      rgba($color-success, 0.22),
+      rgba($color-success, 0.08)
+    );
+    border-radius: inherit;
+    content: '';
+    inset: -1px;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    padding: 2px;
+    pointer-events: none;
+    position: absolute;
+    z-index: 2;
+  }
+
+  .stageIcon {
+    background: rgba($color-success, 0.12);
+    border-color: rgba($color-success, 0.36);
+    color: $color-success;
+  }
+
+  em {
+    color: $color-success;
+  }
+}
+
+.reviewStage {
+  background: $color-warning-soft;
+  border-color: rgba($color-warning, 0.78);
+
+  .stageIcon {
+    background: $color-warning-soft;
+    border-color: rgba($color-warning, 0.3);
+    color: $color-warning;
+  }
+}
+
+.failedStage {
+  background: rgba($color-danger, 0.06);
+  border-color: rgba($color-danger, 0.68);
+
+  .stageIcon {
+    background: #fff1ed;
+    border-color: rgba($color-danger, 0.3);
+    color: $color-danger;
+  }
+
+  em {
+    color: $color-danger;
+  }
+}
+
+.pendingStage .stageIcon {
+  background: $color-white;
+}
+
+.completeConnector {
+  color: rgba($color-success, 0.78);
+}
+
+.runningConnector {
+  color: rgba($color-success, 0.82);
+}
+
+.reviewConnector {
+  color: rgba($color-warning, 0.82);
+}
+
+.failedConnector {
+  color: rgba($color-danger, 0.75);
+}
+
+.liveOutputPanel {
+  background: $color-white;
+
+  > header {
+    align-items: center;
+    display: flex;
+    gap: $space-3;
+    justify-content: space-between;
+
+    > div {
+      align-items: center;
+      display: flex;
+      gap: $space-2;
+      min-width: 0;
+    }
+
+    svg {
+      color: $color-primary;
+      flex: 0 0 auto;
+    }
+  }
+}
+
+.streamBadge {
+  align-items: center;
+  border: 1px solid $color-border;
+  border-radius: 999px;
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: 0.84rem;
+  font-weight: $font-weight-semibold;
+  gap: $space-2;
+  min-height: 2rem;
+  padding: 0 $space-3;
+  text-transform: uppercase;
+
+  svg {
+    color: currentColor;
+  }
+}
+
+.liveStream {
+  background: rgba($color-success, 0.12);
+  border-color: rgba($color-success, 0.36);
+  color: $color-success;
+}
+
+.connectingStream,
+.errorStream {
+  background: rgba($color-info, 0.1);
+  border-color: rgba($color-info, 0.32);
+  color: $color-info;
+}
+
+.closedStream,
+.idleStream {
+  background: $color-surface;
+  color: $color-text-muted;
+}
+
+.completedStream {
+  background: rgba($color-success, 0.12);
+  border-color: rgba($color-success, 0.36);
+  color: $color-success;
+}
+
+.failedStream,
+.blockedStream {
+  background: rgba($color-danger, 0.1);
+  border-color: rgba($color-danger, 0.32);
+  color: $color-danger;
+}
+
+.reviewStream {
+  background: $color-warning-soft;
+  border-color: rgba($color-warning, 0.36);
+  color: $color-warning;
+}
+
+.liveFeed {
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  display: grid;
+  gap: 0;
+  max-height: 24rem;
+  overflow: auto;
+}
+
+.liveEvent {
+  border-left: 0.25rem solid $color-info;
+  display: grid;
+  gap: $space-2;
+  padding: $space-3 $space-4;
+
+  + .liveEvent {
+    border-top: 1px solid $color-border;
+  }
+
+  > div {
+    align-items: baseline;
+    display: flex;
+    gap: $space-3;
+    justify-content: space-between;
+
+    > span {
+      align-items: center;
+      display: inline-flex;
+      flex: 0 0 auto;
+      gap: $space-2;
+    }
+  }
+
+  strong {
+    color: $color-text;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  time,
+  small {
+    color: $color-text-muted;
+    font-size: 0.84rem;
+  }
+
+  p {
+    color: $color-text;
+    line-height: 1.45;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.successEvent {
+  border-left-color: $color-success;
+}
+
+.warningEvent {
+  border-left-color: $color-warning;
+}
+
+.dangerEvent {
+  border-left-color: $color-danger;
+}
+
+.actionRequired {
+  align-items: center;
+  background: $color-warning-soft;
+  border-color: rgba($color-warning, 0.52);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+
+  > svg {
+    color: $color-warning;
+  }
+
+  strong {
+    color: $color-text;
+    display: block;
+    font-size: 1.08rem;
+  }
+
+  p {
+    color: $color-text;
+    margin: $space-1 0 0;
+  }
+}
+
+.errorPanel {
+  align-items: flex-start;
+  background: rgba($color-danger, 0.06);
+  border-color: rgba($color-danger, 0.35);
+  display: flex;
+
+  > svg,
+  strong {
+    color: $color-danger;
+  }
+
+  p {
+    color: $color-text;
+    margin: $space-2 0 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.executionPanel {
+  align-items: flex-start;
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  display: grid;
+  gap: $space-4;
+  grid-template-columns: auto minmax(0, 1fr);
+  padding: $space-5;
+
+  > svg {
+    margin-top: $space-1;
+  }
+
+  strong {
+    color: $color-text;
+    display: block;
+    font-size: 1.05rem;
+  }
+
+  p {
+    color: $color-text-muted;
+    line-height: 1.5;
+    margin: $space-1 0 0;
+  }
+}
+
+.runningExecutionPanel {
+  background: rgba($color-info, 0.06);
+  border-color: rgba($color-info, 0.38);
+
+  > svg {
+    color: $color-info;
+  }
+}
+
+.waitingExecutionPanel {
+  background: $color-surface;
+
+  > svg {
+    color: $color-text-muted;
+  }
+}
+
+.failedExecutionPanel {
+  background: rgba($color-danger, 0.06);
+  border-color: rgba($color-danger, 0.38);
+
+  > svg,
+  > div > strong {
+    color: $color-danger;
+  }
+}
+
+.spinIcon {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.failureLogList {
+  display: grid;
+  gap: $space-3;
+  margin-top: $space-3;
+
+  article {
+    background: $color-white;
+    border: 1px solid rgba($color-danger, 0.24);
+    border-radius: $radius-xs;
+    display: grid;
+    gap: $space-2;
+    padding: $space-4;
+  }
+
+  header {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-3;
+    justify-content: space-between;
+  }
+
+  header div {
+    display: grid;
+    gap: $space-1;
+    min-width: 0;
+  }
+
+  header strong {
+    color: $color-danger;
+    font-size: 0.95rem;
+    line-height: 1.3;
+  }
+
+  header small {
+    color: $color-text-muted;
+    font-size: 0.78rem;
+    font-weight: $font-weight-semibold;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  header span {
+    color: $color-text-muted;
+    font-size: 0.82rem;
+    font-weight: $font-weight-semibold;
+  }
+
+  p {
+    color: $color-text;
+    line-height: 1.5;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  pre {
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-xs;
+    color: $color-text;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    margin: 0;
+    overflow: auto;
+    padding: $space-3;
+    white-space: pre-wrap;
+  }
+}
+
+.scrollableFailureLogList {
+  max-height: 29rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: $space-2;
+}
+
+.executionEventList {
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  display: grid;
+  margin-top: $space-4;
+  overflow: hidden;
+
+  > div {
+    align-items: center;
+    display: grid;
+    gap: $space-3;
+    grid-template-columns: minmax(11rem, 1fr) minmax(6rem, 0.5fr) minmax(7rem, 0.6fr);
+    min-height: 2.6rem;
+    padding: $space-3;
+
+    + div {
+      border-top: 1px solid $color-border;
+    }
+  }
+
+  span {
+    color: $color-text-muted;
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    color: $color-text;
+    font-size: 0.9rem;
+  }
+}
+
+.splitPanel,
+.decisionGrid {
+  align-items: start;
+  display: grid;
+  gap: $space-5;
+}
+
+.splitPanel {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.decisionGrid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.openQuestionsPanel {
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  display: grid;
+  gap: $space-4;
+  padding: $space-5;
+
+  > header {
+    align-items: flex-start;
+    display: flex;
+    gap: $space-4;
+    justify-content: space-between;
+
+    h2,
+    p {
+      margin: 0;
+    }
+
+    h2 {
+      color: $color-text;
+      font-size: 1.08rem;
+    }
+
+    p {
+      color: $color-text-muted;
+      margin-top: $space-1;
+    }
+
+    > span {
+      background: $color-warning-soft;
+      border-radius: 999px;
+      color: $color-warning;
+      flex: 0 0 auto;
+      font-size: 0.82rem;
+      font-weight: $font-weight-semibold;
+      min-height: 1.9rem;
+      padding: $space-1 $space-3;
+    }
+  }
+}
+
+.openQuestionList {
+  display: grid;
+  gap: $space-4;
+}
+
+.openQuestionCard {
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  display: grid;
+  gap: $space-3;
+  padding: $space-4;
+
+  h3,
+  p {
+    margin: 0;
+  }
+
+  h3 {
+    color: $color-text;
+    font-size: 1rem;
+  }
+
+  p,
+  li {
+    color: $color-text-muted;
+    overflow-wrap: anywhere;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: $space-5;
+  }
+
+  label {
+    color: $color-text;
+    display: grid;
+    gap: $space-2;
+    font-weight: $font-weight-semibold;
+  }
+
+  input,
+  textarea {
+    background: $color-white;
+    border: 1px solid $color-border-strong;
+    border-radius: $radius-xs;
+    color: $color-text;
+    font: inherit;
+    min-height: 2.75rem;
+    padding: 0 $space-3;
+  }
+
+  textarea {
+    min-height: 6rem;
+    padding-block: $space-3;
+    resize: vertical;
+  }
+}
+
+.blockingQuestion {
+  border-color: rgba($color-warning, 0.4);
+  box-shadow: 0 0.8rem 1.8rem rgba($color-warning, 0.08);
+}
+
+.questionMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+
+  span,
+  strong {
+    border: 1px solid $color-border;
+    border-radius: 999px;
+    color: $color-text-muted;
+    font-size: 0.78rem;
+    font-weight: $font-weight-semibold;
+    padding: $space-1 $space-2;
+    text-transform: uppercase;
+  }
+
+  strong {
+    background: $color-warning-soft;
+    border-color: rgba($color-warning, 0.35);
+    color: $color-warning;
+  }
+}
+
+.simpleTable {
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  overflow: auto;
+
+  > div {
+    display: grid;
+    gap: $space-3;
+    grid-template-columns: minmax(7rem, 0.7fr) minmax(7rem, 0.6fr) minmax(12rem, 1fr);
+    min-height: 2.8rem;
+    padding: $space-3 $space-4;
+
+    + div {
+      border-top: 1px solid $color-border;
+    }
+
+    &:first-child {
+      background: $color-surface;
+    }
+  }
+
+  strong,
+  span {
+    overflow-wrap: anywhere;
+  }
+}
+
+.scrollableRunHistoryTable {
+  min-height: 0;
+  overflow-y: auto;
+
+  > div:first-child {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+}
+
+.timingTable {
+  > div {
+    align-items: center;
+    grid-template-columns:
+      minmax(14rem, 1.15fr)
+      minmax(7rem, 0.65fr)
+      minmax(12rem, 1fr)
+      minmax(12rem, 1fr)
+      minmax(7rem, 0.65fr);
+  }
+
+  > div > span:first-child,
+  > div > strong:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.timingStatus {
+  align-items: center;
+  align-self: center;
+  border: 1px solid $color-border;
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 0.78rem;
+  font-weight: $font-weight-semibold;
+  justify-content: center;
+  min-height: 1.9rem;
+  padding: 0 $space-3;
+  white-space: nowrap;
+  width: fit-content;
+}
+
+.timingStatusCompleted {
+  background: rgba($color-success, 0.12);
+  border-color: rgba($color-success, 0.35);
+  color: $color-success;
+}
+
+.timingStatusFailed {
+  background: rgba($color-danger, 0.1);
+  border-color: rgba($color-danger, 0.32);
+  color: $color-danger;
+}
+
+.timingStatusReview {
+  background: $color-warning-soft;
+  border-color: rgba($color-warning, 0.36);
+  color: $color-warning;
+}
+
+.timingStatusRunning {
+  background: rgba($color-info, 0.1);
+  border-color: rgba($color-info, 0.32);
+  color: $color-info;
+}
+
+.timingStatusIdle {
+  background: $color-surface;
+  color: $color-text-muted;
+}
+
+.artifactList {
+  display: grid;
+  gap: $space-3;
+
+  article {
+    align-items: flex-start;
+    border: 1px solid $color-border;
+    border-radius: $radius-xs;
+    display: grid;
+    gap: $space-3;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: $space-4;
+  }
+
+  svg {
+    color: $color-primary;
+  }
+
+  strong,
+  span,
+  small {
+    display: block;
+  }
+
+  strong {
+    color: $color-text;
+  }
+
+  span,
+  small {
+    color: $color-text-muted;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    margin-top: $space-1;
+  }
+
+  button {
+    align-self: center;
+    background: $color-white;
+    border: 1px solid $color-primary;
+    border-radius: $radius-xs;
+    color: $color-primary;
+    cursor: pointer;
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    min-height: 2.45rem;
+    padding: 0 $space-4;
+  }
+}
+
+.scrollableArtifactList {
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: $space-1;
+
+  article {
+    gap: $space-2;
+    padding: $space-3;
+  }
+
+  svg {
+    margin-top: 0.1rem;
+  }
+
+  strong {
+    font-size: 0.9rem;
+  }
+
+  span {
+    font-size: 0.84rem;
+    line-height: 1.35;
+  }
+}
+
+.artifactActions {
+  align-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  justify-content: flex-end;
+
+  button {
+    align-items: center;
+    display: inline-flex;
+    gap: $space-2;
+    justify-content: center;
+  }
+}
+
+.emptyState,
+.note {
+  color: $color-text-muted;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.modalOverlay {
+  align-items: center;
+  background: rgba(15, 23, 42, 0.46);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: $space-5;
+  position: fixed;
+  z-index: 80;
+}
+
+.detailModal {
+  background: $color-white;
+  border: 1px solid $color-border-strong;
+  border-radius: $radius-sm;
+  box-shadow: $shadow-md;
+  display: grid;
+  gap: $space-4;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  max-height: min(88vh, 56rem);
+  max-width: min(76rem, 96vw);
+  overflow: hidden;
+  padding: $space-5;
+  width: 100%;
+
+  > header {
+    align-items: flex-start;
+    border-bottom: 1px solid $color-border;
+    display: flex;
+    gap: $space-4;
+    justify-content: space-between;
+    padding-bottom: $space-4;
+
+    h2 {
+      color: $color-text;
+      font-size: 1.2rem;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    button {
+      align-items: center;
+      background: $color-white;
+      border: 1px solid $color-border-strong;
+      border-radius: $radius-xs;
+      color: $color-text;
+      cursor: pointer;
+      display: inline-flex;
+      flex: 0 0 auto;
+      height: 2.4rem;
+      justify-content: center;
+      width: 2.4rem;
+    }
+  }
+
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2 $space-4;
+    margin: $space-3 0 0;
+  }
+
+  dl div {
+    display: inline-flex;
+    gap: $space-2;
+    min-width: 0;
+  }
+
+  dt {
+    color: $color-text-muted;
+    font-weight: $font-weight-semibold;
+  }
+
+  dd {
+    color: $color-text;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  pre {
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-xs;
+    color: $color-text;
+    margin: 0;
+    max-height: min(58vh, 34rem);
+    overflow: auto;
+    padding: $space-4;
+  }
+
+  code {
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    white-space: pre;
+  }
+
+  mark {
+    background: rgba($color-warning, 0.24);
+    border-radius: 0.18rem;
+    color: $color-text;
+    padding: 0 0.12rem;
+  }
+}
+
+.previewDetailModal {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.artifactEditorModal {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-width: min(88rem, 96vw);
+}
+
+.artifactReadableEditor {
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  cursor: text;
+  display: grid;
+  gap: $space-4;
+  align-content: start;
+  min-height: 0;
+  overflow: auto;
+  padding: $space-5;
+
+  &:focus {
+    border-color: $color-primary;
+    box-shadow: 0 0 0 3px rgba($color-primary, 0.14);
+    outline: 0;
+  }
+}
+
+.artifactEditorField {
+  display: grid;
+  gap: $space-2;
+  min-height: 0;
+
+  > span {
+    color: $color-text;
+    font-weight: $font-weight-semibold;
+  }
+
+  textarea {
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-xs;
+    color: $color-text;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    min-height: 24rem;
+    outline: 0;
+    padding: $space-4;
+    resize: none;
+    width: 100%;
+
+    &:focus {
+      border-color: $color-primary;
+      box-shadow: 0 0 0 3px rgba($color-primary, 0.14);
+    }
+  }
+}
+
+.artifactEditorPreview {
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  min-height: 0;
+  overflow: auto;
+  padding: $space-5;
+}
+
+.artifactEditorFooter {
+  align-items: center;
+  border-top: 1px solid $color-border;
+  display: flex;
+  gap: $space-3;
+  justify-content: space-between;
+  padding-top: $space-4;
+
+  > div:first-child {
+    display: grid;
+    gap: $space-1;
+  }
+
+  button {
+    align-items: center;
+    background: $color-primary;
+    border: 1px solid $color-primary;
+    border-radius: $radius-xs;
+    color: $color-white;
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    gap: $space-2;
+    justify-content: center;
+    min-height: 2.55rem;
+    min-width: 6.5rem;
+    padding: 0 $space-4;
+
+    &:disabled {
+      background: $color-border;
+      border-color: $color-border;
+      color: $color-text-muted;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.artifactEditorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  justify-content: flex-end;
+}
+
+.artifactEditorSecondaryButton {
+  background: $color-white !important;
+  border-color: $color-primary !important;
+  color: $color-primary !important;
+}
+
+.artifactEditorPrimaryButton {
+  background: $color-primary;
+  border-color: $color-primary;
+  color: $color-white;
+}
+
+.modalPreviewNotice {
+  align-items: center;
+  background: rgba($color-info, 0.07);
+  border: 1px solid rgba($color-info, 0.28);
+  border-radius: $radius-xs;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  justify-content: space-between;
+  padding: $space-3 $space-4;
+
+  > div {
+    display: grid;
+    gap: $space-1;
+    min-width: 0;
+  }
+
+  strong {
+    color: $color-info;
+    font-size: 0.92rem;
+  }
+
+  span {
+    color: $color-text;
+    line-height: 1.45;
+  }
+
+  button {
+    align-items: center;
+    background: $color-white;
+    border: 1px solid rgba($color-info, 0.42);
+    border-radius: $radius-xs;
+    color: $color-info;
+    cursor: pointer;
+    display: inline-flex;
+    flex: 0 0 auto;
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    justify-content: center;
+    min-height: 2.35rem;
+    padding: 0 $space-3;
+  }
+}
+
+.modalBody {
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  min-height: 0;
+  overflow: auto;
+  padding: $space-5;
+
+  > pre {
+    background: $color-surface;
+    border: 0;
+    border-radius: 0;
+    max-height: none;
+    min-height: 100%;
+    overflow: visible;
+    padding: 0;
+  }
+}
+
+.modalMermaidPreview {
+  display: grid;
+  gap: $space-4;
+  min-width: min(58rem, 100%);
+}
+
+.modalMermaidDiagram {
+  align-items: center;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  display: flex;
+  justify-content: center;
+  min-height: 28rem;
+  min-width: 44rem;
+  overflow: auto;
+  padding: $space-5;
+
+  svg {
+    display: block;
+    height: auto;
+    max-width: none;
+  }
+}
+
+.modalMermaidSource {
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  display: grid;
+  overflow: hidden;
+
+  summary {
+    background: $color-surface;
+    color: $color-text;
+    cursor: pointer;
+    font-weight: $font-weight-semibold;
+    padding: $space-3 $space-4;
+  }
+
+  pre {
+    border: 0;
+    border-radius: 0;
+    max-height: 18rem;
+  }
+}
+
+.modalSearch {
+  align-items: center;
+  background: $color-white;
+  border: 1px solid $color-border-strong;
+  border-radius: $radius-xs;
+  display: flex;
+  gap: $space-3;
+  min-height: 2.75rem;
+  padding: 0 $space-3;
+
+  svg {
+    color: $color-text-muted;
+    flex: 0 0 auto;
+  }
+
+  input {
+    border: 0;
+    color: $color-text;
+    flex: 1 1 auto;
+    font: inherit;
+    min-width: 0;
+    outline: 0;
+  }
+
+  span {
+    color: $color-text-muted;
+    flex: 0 0 auto;
+    font-size: 0.88rem;
+    font-weight: $font-weight-semibold;
+  }
+}
+
+.markdownPreview {
+  display: grid;
+  gap: $space-4;
+  line-height: 1.6;
+  margin: 0;
+  min-width: 0;
+
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  ul,
+  ol,
+  figure,
+  pre,
+  table,
+  blockquote {
+    margin: 0;
+  }
+
+  [data-heading-id] {
+    scroll-margin-top: $space-4;
+  }
+
+  h1 {
+    color: $color-text;
+    font-size: 1.55rem;
+  }
+
+  h2 {
+    border-top: 1px solid $color-border;
+    color: $color-text;
+    font-size: 1.25rem;
+    padding-top: $space-4;
+  }
+
+  h3 {
+    color: $color-text;
+    font-size: 1.05rem;
+  }
+
+  h4 {
+    color: $color-text;
+    font-size: 0.98rem;
+  }
+
+  p,
+  li,
+  td,
+  th,
+  blockquote {
+    color: $color-text;
+  }
+
+  ul,
+  ol {
+    display: grid;
+    gap: $space-2;
+    padding-left: $space-5;
+  }
+
+  blockquote {
+    background: $color-surface;
+    border-left: 3px solid $color-primary;
+    border-radius: $radius-xs;
+    padding: $space-3 $space-4;
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid $color-border;
+    width: 100%;
+  }
+
+  a {
+    color: $color-primary;
+    font-weight: $font-weight-semibold;
+    overflow-wrap: anywhere;
+  }
+
+  table {
+    border: 1px solid $color-border;
+    border-collapse: collapse;
+    border-radius: $radius-xs;
+    display: block;
+    max-width: 100%;
+    overflow: auto;
+    width: 100%;
+  }
+
+  thead {
+    background: $color-surface;
+  }
+
+  th,
+  td {
+    border-bottom: 1px solid $color-border;
+    border-right: 1px solid $color-border;
+    padding: $space-3;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    color: $color-text;
+    font-weight: $font-weight-semibold;
+  }
+
+  tr:last-child td {
+    border-bottom: 0;
+  }
+
+  th:last-child,
+  td:last-child {
+    border-right: 0;
+  }
+
+  pre {
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-xs;
+    max-height: none;
+    overflow: auto;
+    padding: $space-4;
+  }
+
+  pre code {
+    background: transparent;
+    border: 0;
+    color: $color-text;
+    display: block;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    padding: 0;
+    white-space: pre;
+  }
+
+  :not(pre) > code {
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: 0.25rem;
+    color: $color-text;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+    font-size: 0.88em;
+    padding: 0.08rem 0.28rem;
+  }
+
+  mark {
+    background: rgba($color-warning, 0.22);
+    border-radius: 0.2rem;
+    color: $color-text;
+    padding: 0 0.15rem;
+  }
+}
+
+.markdownChunk {
+  display: grid;
+  gap: $space-4;
+  min-width: 0;
+}
+
+.markdownCode {
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  display: grid;
+  gap: $space-2;
+  margin: 0;
+  overflow: auto;
+  padding: $space-4;
+
+  > span {
+    color: $color-text-muted;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: $font-weight-semibold;
+    text-transform: uppercase;
+  }
+
+  code {
+    color: $color-text;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    white-space: pre;
+  }
+}
+
+.markdownMermaidPreview {
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  display: grid;
+  gap: 0;
+  overflow: hidden;
+}
+
+.markdownMermaidDiagram {
+  align-items: center;
+  background: $color-surface;
+  display: flex;
+  justify-content: center;
+  min-height: 18rem;
+  overflow: auto;
+  padding: $space-5;
+
+  svg {
+    display: block;
+    height: auto;
+    max-width: none;
+  }
+}
+
+.markdownMermaidSource {
+  border-top: 1px solid $color-border;
+  display: grid;
+
+  summary {
+    background: $color-white;
+    color: $color-text;
+    cursor: pointer;
+    font-weight: $font-weight-semibold;
+    padding: $space-3 $space-4;
+  }
+
+  pre {
+    border: 0;
+    border-radius: 0;
+    max-height: 18rem;
+  }
+}
+
+.markdownTableWrap {
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  overflow: auto;
+
+  table {
+    border-collapse: collapse;
+    min-width: 42rem;
+    width: 100%;
+  }
+
+  th,
+  td {
+    border-bottom: 1px solid $color-border;
+    color: $color-text;
+    padding: $space-3;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: $color-surface;
+    font-weight: $font-weight-semibold;
+  }
+
+  tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+.orchestrator {
+  align-items: flex-start;
+  background: $color-primary-soft;
+  border-color: rgba($color-primary, 0.24);
+  display: flex;
+
+  svg {
+    color: $color-primary;
+    flex: 0 0 auto;
+  }
+
+  strong {
+    color: $color-text;
+  }
+
+  p {
+    color: $color-text-muted;
+    line-height: 1.5;
+    margin: $space-1 0 0;
+  }
+}
+
+.actionBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+}
+
+.keyValueGrid {
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  margin: 0;
+  overflow: hidden;
+
+  div {
+    display: grid;
+    grid-template-columns: minmax(10rem, 0.35fr) minmax(0, 1fr);
+
+    + div {
+      border-top: 1px solid $color-border;
+    }
+  }
+
+  dt,
+  dd {
+    margin: 0;
+    padding: $space-3 $space-4;
+  }
+
+  dt {
+    background: $color-surface;
+    color: $color-text-muted;
+    font-weight: $font-weight-semibold;
+  }
+
+  dd {
+    color: $color-text;
+    overflow-wrap: anywhere;
+  }
+}
+
+.decisionForm,
+.classificationPanel {
+  background: $color-white;
+}
+
+.decisionForm {
+  label {
+    color: $color-text;
+    display: grid;
+    gap: $space-2;
+    font-weight: $font-weight-semibold;
+  }
+
+  input,
+  select,
+  textarea {
+    background: $color-white;
+    border: 1px solid $color-border-strong;
+    border-radius: $radius-xs;
+    color: $color-text;
+    font: inherit;
+    min-height: 2.8rem;
+    padding: 0 $space-3;
+  }
+
+  textarea {
+    min-height: 9rem;
+    padding-block: $space-3;
+    resize: vertical;
+  }
+}
+
+.segmented {
+  border: 1px solid $color-border-strong;
+  border-radius: $radius-xs;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  overflow: hidden;
+
+  button {
+    background: $color-white;
+    border: 0;
+    color: $color-text;
+    cursor: pointer;
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    min-height: 2.8rem;
+
+    + button {
+      border-left: 1px solid $color-border;
+    }
+  }
+}
+
+.selectedSegment {
+  background: $color-primary !important;
+  color: $color-white !important;
+}
+
+.checkboxField {
+  align-items: center;
+  display: flex !important;
+  flex-direction: row;
+
+  input {
+    min-height: auto;
+    width: 1.05rem;
+  }
+}
+
+.formError {
+  background: rgba($color-danger, 0.08);
+  border: 1px solid rgba($color-danger, 0.28);
+  border-radius: $radius-xs;
+  color: $color-danger;
+  margin: 0;
+  padding: $space-3;
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  justify-content: flex-end;
+}
+
+.classificationPanel {
+  dl {
+    display: grid;
+    gap: $space-3;
+    margin: 0;
+  }
+
+  div {
+    border-bottom: 1px solid $color-border;
+    display: grid;
+    gap: $space-1;
+    padding-bottom: $space-3;
+  }
+
+  dt {
+    color: $color-text-muted;
+    font-weight: $font-weight-semibold;
+  }
+
+  dd {
+    color: $color-text;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    color: $color-text-muted;
+    line-height: 1.5;
+    margin: 0;
+  }
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  justify-content: flex-end;
+
+  button {
+    align-items: center;
+    background: $color-white;
+    border: 1px solid $color-border-strong;
+    border-radius: $radius-xs;
+    color: $color-primary;
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    gap: $space-2;
+    min-height: 2.85rem;
+    padding: 0 $space-4;
+  }
+}
+
+.documentationHeaderMeta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-4;
+  justify-content: flex-end;
+
+  span {
+    color: $color-text;
+    font-weight: $font-weight-semibold;
+  }
+
+  button {
+    align-items: center;
+    background: $color-white;
+    border: 1px solid $color-border-strong;
+    border-radius: $radius-xs;
+    color: $color-text;
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    gap: $space-2;
+    min-height: 2.85rem;
+    padding: 0 $space-4;
+  }
+}
+
+.documentationReport {
+  display: grid;
+  gap: $space-5;
+}
+
+.documentationWorkspace {
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  box-shadow: $shadow-xs;
+  display: grid;
+  overflow: hidden;
+}
+
+.documentationTabs {
+  border-bottom: 1px solid $color-border;
+  display: flex;
+  gap: $space-5;
+  overflow-x: auto;
+  padding: 0 $space-4;
+
+  button {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    color: $color-text;
+    cursor: pointer;
+    display: inline-flex;
+    flex: 0 0 auto;
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    gap: $space-2;
+    min-height: 4rem;
+    padding: 0 $space-3;
+
+    svg {
+      color: currentColor;
+    }
+  }
+}
+
+.activeDocumentationTab {
+  border-bottom-color: $color-primary !important;
+  color: $color-primary !important;
+}
+
+.documentationBody {
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.28fr) minmax(0, 1fr);
+  height: min(72vh, 52rem);
+  min-height: 35rem;
+}
+
+.documentationSummaryBody {
+  height: auto;
+  grid-template-columns: 1fr;
+  min-height: auto;
+}
+
+.documentationToc {
+  align-content: start;
+  border-right: 1px solid $color-border;
+  display: grid;
+  gap: $space-4;
+  overflow: auto;
+  padding: $space-5;
+
+  h2 {
+    color: $color-text;
+    font-size: 1.05rem;
+    margin: 0;
+  }
+
+  ol {
+    color: $color-text;
+    display: grid;
+    gap: $space-2;
+    list-style: none;
+    margin: 0;
+    padding-left: 0;
+  }
+
+  li {
+    padding-left: 0;
+  }
+
+  li button {
+    background: transparent;
+    border: 0;
+    border-radius: $radius-xs;
+    color: $color-text;
+    cursor: pointer;
+    display: block;
+    font: inherit;
+    line-height: 1.35;
+    padding: $space-1 $space-2;
+    text-align: left;
+    width: 100%;
+
+    &:hover,
+    &:focus-visible {
+      background: $color-surface;
+      color: $color-primary;
+      outline: 0;
+    }
+  }
+
+  svg {
+    color: $color-warning;
+    vertical-align: text-bottom;
+  }
+}
+
+.tocLevel2 {
+  margin-left: $space-3;
+}
+
+.tocLevel3 {
+  margin-left: $space-5;
+}
+
+.docDecisionActions {
+  border-top: 1px solid $color-border;
+  display: grid;
+  gap: $space-3;
+  margin-top: $space-2;
+  padding-top: $space-4;
+
+  button {
+    align-items: center;
+    background: $color-white;
+    border: 1px solid $color-primary;
+    border-radius: $radius-xs;
+    color: $color-primary;
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    gap: $space-2;
+    justify-content: center;
+    min-height: 3.1rem;
+    padding: 0 $space-4;
+
+    &:first-child {
+      border-color: $color-success;
+      color: $color-success;
+    }
+  }
+}
+
+.documentPane {
+  color: $color-text;
+  display: grid;
+  gap: $space-4;
+  overflow: auto;
+  padding: $space-5 $space-6;
+
+  h2,
+  h3,
+  p,
+  ul {
+    margin: 0;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+  }
+
+  h3 {
+    font-size: 1.12rem;
+  }
+
+  p,
+  li {
+    line-height: 1.55;
+  }
+
+  ul {
+    display: grid;
+    gap: $space-2;
+    padding-left: $space-5;
+  }
+}
+
+.documentationSummaryPane {
+  max-height: none;
+  overflow: visible;
+}
+
+.futureStateBriefBody {
+  .documentationToc,
+  .documentPane {
+    overscroll-behavior: contain;
+  }
+}
+
+.futureStateSummaryHeader {
+  align-items: flex-start;
+  border-bottom: 1px solid $color-border;
+  display: flex;
+  gap: $space-4;
+  justify-content: space-between;
+  padding-bottom: $space-4;
+
+  h2 {
+    color: $color-text;
+    font-size: 1.25rem;
+    margin: 0 0 $space-1;
+  }
+
+  p {
+    color: $color-text-muted;
+    margin: 0;
+  }
+}
+
+.futureStateSummaryStats {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: $space-2;
+  justify-content: flex-end;
+
+  span {
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-xs;
+    color: $color-text;
+    font-size: 0.82rem;
+    font-weight: $font-weight-semibold;
+    min-height: 2rem;
+    padding: $space-1 $space-3;
+  }
+}
+
+.schemaPreview {
+  background: $color-surface;
+  border: 1px solid $color-border-strong;
+  border-radius: $radius-xs;
+  margin: 0;
+  max-width: 46rem;
+  overflow: auto;
+  padding: $space-4;
+
+  code {
+    color: $color-text;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    white-space: pre;
+  }
+}
+
+.lowConfidenceCallout {
+  align-items: flex-start;
+  background: $color-warning-soft;
+  border: 1px solid rgba($color-warning, 0.65);
+  border-radius: $radius-xs;
+  display: flex;
+  gap: $space-3;
+  margin-top: $space-2;
+  max-width: 46rem;
+  padding: $space-4;
+
+  > svg,
+  strong {
+    color: $color-warning;
+  }
+
+  > svg {
+    flex: 0 0 auto;
+  }
+
+  strong {
+    display: block;
+    margin-bottom: $space-2;
+  }
+
+  p {
+    margin-top: $space-1;
+  }
+}
+
+.documentFooter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  justify-content: flex-end;
+  margin-top: $space-2;
+
+  button {
+    align-items: center;
+    background: $color-white;
+    border: 1px solid $color-primary;
+    border-radius: $radius-xs;
+    color: $color-primary;
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    gap: $space-2;
+    justify-content: center;
+    min-height: 2.85rem;
+    padding: 0 $space-4;
+  }
+}
+
+.analysisReport {
+  display: grid;
+  gap: $space-5;
+}
+
+.analysisTabs {
+  border-bottom: 1px solid $color-border;
+  display: flex;
+  gap: $space-5;
+  overflow-x: auto;
+
+  button {
+    background: transparent;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    color: $color-text-muted;
+    cursor: pointer;
+    flex: 0 0 auto;
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    min-height: 3rem;
+    padding: 0 $space-4;
+  }
+}
+
+.activeAnalysisTab {
+  border-bottom-color: $color-primary !important;
+  color: $color-primary !important;
+}
+
+.analysisMetricGrid {
+  display: grid;
+  gap: $space-3;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  article {
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-xs;
+    box-shadow: $shadow-xs;
+    display: grid;
+    gap: $space-1;
+    padding: $space-3;
+  }
+
+  span {
+    color: $color-text-muted;
+    font-weight: $font-weight-semibold;
+  }
+
+  strong {
+    color: $color-text;
+    font-size: 1.15rem;
+  }
+}
+
+.analysisNeutralMetric {
+  background: $color-white !important;
+  border-color: $color-border !important;
+}
+
+.analysisInfoMetric {
+  background: rgba($color-info, 0.07) !important;
+  border-color: rgba($color-info, 0.32) !important;
+
+  strong {
+    color: $color-info !important;
+  }
+}
+
+.analysisWarningMetric {
+  background: $color-warning-soft !important;
+  border-color: rgba($color-warning, 0.36) !important;
+
+  strong {
+    color: $color-warning !important;
+  }
+}
+
+.analysisSuccessMetric {
+  background: rgba($color-success, 0.08) !important;
+  border-color: rgba($color-success, 0.34) !important;
+
+  strong {
+    color: $color-success !important;
+  }
+}
+
+.analysisFilters {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-4;
+
+  > span {
+    color: $color-text;
+    font-weight: $font-weight-medium;
+  }
+
+  label {
+    align-items: center;
+    color: $color-text;
+    display: inline-flex;
+    gap: $space-2;
+  }
+
+  select {
+    background: $color-white;
+    border: 1px solid $color-border-strong;
+    border-radius: $radius-xs;
+    color: $color-text;
+    font: inherit;
+    min-height: 2.75rem;
+    min-width: 7.5rem;
+    padding: 0 $space-3;
+  }
+}
+
+.analysisSearch {
+  align-items: center;
+  border: 1px solid $color-border-strong;
+  border-radius: $radius-xs;
+  color: $color-text-muted;
+  display: inline-flex;
+  gap: $space-3;
+  max-width: 52rem;
+  min-height: 3rem;
+  padding: 0 $space-4;
+
+  input {
+    border: 0;
+    color: $color-text;
+    flex: 1;
+    font: inherit;
+    min-width: 0;
+    outline: 0;
+  }
+}
+
+.findingList {
+  display: grid;
+  gap: $space-4;
+}
+
+.findingCard {
+  align-items: start;
+  border: 1px solid $color-border;
+  border-left-width: 0.28rem;
+  border-radius: $radius-xs;
+  box-shadow: $shadow-xs;
+  display: grid;
+  gap: $space-4;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  min-height: 7.2rem;
+  padding: $space-4;
+
+  header {
+    align-items: center;
+    color: $color-text;
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+
+    strong {
+      font-size: 1rem;
+    }
+  }
+
+  p {
+    color: $color-text;
+    margin: $space-2 0;
+  }
+
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-3 $space-5;
+    margin: 0;
+  }
+
+  dl div {
+    align-items: baseline;
+    display: inline-flex;
+    gap: $space-2;
+  }
+
+  dt,
+  dd {
+    margin: 0;
+  }
+
+  dt {
+    color: $color-text-muted;
+    font-weight: $font-weight-semibold;
+  }
+
+  dd {
+    color: $color-text;
+  }
+
+  em {
+    align-items: center;
+    color: $color-warning;
+    display: inline-flex;
+    font-style: normal;
+    gap: $space-2;
+    margin-top: $space-3;
+  }
+}
+
+.confidenceDot {
+  border-radius: 50%;
+  height: 2rem;
+  margin-top: $space-1;
+  width: 2rem;
+}
+
+.findingHIGH {
+  border-left-color: $color-success;
+
+  .confidenceDot {
+    background: $color-success;
+  }
+
+  header strong {
+    color: $color-success;
+  }
+}
+
+.findingMEDIUM {
+  border-left-color: $color-warning;
+
+  .confidenceDot {
+    background: $color-warning;
+  }
+
+  header strong {
+    color: $color-warning;
+  }
+}
+
+.findingLOW {
+  border-left-color: $color-danger;
+
+  .confidenceDot {
+    background: $color-danger;
+  }
+
+  header strong {
+    color: $color-danger;
+  }
+}
+
+.findingActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  justify-content: flex-end;
+
+  button {
+    background: $color-white;
+    border: 1px solid $color-primary;
+    border-radius: $radius-xs;
+    color: $color-primary;
+    cursor: pointer;
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    min-height: 2.75rem;
+    padding: 0 $space-4;
+  }
+}
+
+.reportPagination {
+  align-items: center;
+  border-top: 1px solid $color-border;
+  display: flex;
+  gap: $space-4;
+  justify-content: space-between;
+  padding-top: $space-4;
+
+  span {
+    color: $color-text;
+  }
+
+  div {
+    display: flex;
+    gap: $space-3;
+  }
+
+  button {
+    background: $color-white;
+    border: 1px solid $color-border-strong;
+    border-radius: $radius-xs;
+    color: $color-text;
+    cursor: pointer;
+    font: inherit;
+    min-height: 2.85rem;
+    padding: 0 $space-4;
+
+    &:last-child {
+      background: $color-primary;
+      border-color: $color-primary;
+      color: $color-white;
+    }
+
+    &:disabled {
+      background: $color-surface;
+      border-color: $color-border;
+      color: $color-text-muted;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.analysisList {
+  display: grid;
+  gap: $space-3;
+
+  article {
+    align-items: flex-start;
+    border: 1px solid $color-border;
+    border-radius: $radius-xs;
+    display: flex;
+    gap: $space-3;
+    padding: $space-4;
+  }
+
+  svg {
+    color: $color-primary;
+    flex: 0 0 auto;
+    margin-top: 0.15rem;
+  }
+
+  p {
+    color: $color-text;
+    line-height: 1.5;
+    margin: 0;
+  }
+}
+
+.analysisSummary {
+  display: grid;
+  gap: $space-5;
+}
+
+.summaryCards {
+  display: grid;
+  gap: $space-4;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  article {
+    border: 1px solid $color-border;
+    border-radius: $radius-xs;
+    display: grid;
+    gap: $space-3;
+    padding: $space-4;
+  }
+
+  h2 {
+    color: $color-text;
+    font-size: 1rem;
+    margin: 0;
+  }
+
+  dl {
+    display: grid;
+    gap: $space-3;
+    margin: 0;
+  }
+
+  dl div {
+    display: grid;
+    gap: $space-1;
+  }
+
+  dt {
+    color: $color-text-muted;
+    font-size: 0.82rem;
+    font-weight: $font-weight-semibold;
+    text-transform: uppercase;
+  }
+
+  dd {
+    color: $color-text;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  ul {
+    color: $color-text;
+    display: grid;
+    gap: $space-2;
+    margin: 0;
+    padding-left: $space-5;
+  }
+}
+
+.lineageGraphPanel {
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  display: grid;
+  gap: $space-5;
+  overflow: hidden;
+  padding: $space-5;
+}
+
+.lineageGraphHeader {
+  align-items: center;
+  border-bottom: 1px solid $color-border;
+  display: flex;
+  gap: $space-4;
+  justify-content: space-between;
+  padding-bottom: $space-4;
+
+  h2 {
+    color: $color-text;
+    font-size: 1.3rem;
+    margin: 0;
+  }
+
+  div {
+    align-items: center;
+    display: flex;
+    gap: $space-3;
+  }
+
+  button {
+    background: $color-white;
+    border: 1px solid $color-border-strong;
+    border-radius: $radius-xs;
+    color: $color-text;
+    cursor: pointer;
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    min-height: 2.75rem;
+    min-width: 3.25rem;
+    padding: 0 $space-4;
+  }
+}
+
+.mermaidPanel {
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  display: grid;
+  gap: $space-4;
+  overflow: auto;
+  padding: $space-4;
+
+  > header {
+    align-items: center;
+    display: flex;
+    gap: $space-3;
+    justify-content: space-between;
+
+    strong {
+      color: $color-text;
+      font-size: 1rem;
+    }
+
+    span {
+      color: $color-text-muted;
+      font-size: 0.9rem;
+    }
+  }
+}
+
+.mermaidDiagram {
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  min-height: 24rem;
+  min-width: 58rem;
+  overflow: visible;
+  padding: $space-5;
+  transform-origin: top left;
+  transition: transform 160ms ease;
+
+  svg {
+    display: block;
+    height: auto;
+    max-width: none;
+  }
+
+  :global(.lineageNodeInteractive) {
+    cursor: pointer;
+  }
+
+  :global(.lineageNodeInteractive rect),
+  :global(.lineageNodeInteractive polygon) {
+    transition:
+      filter 160ms ease,
+      stroke 160ms ease,
+      stroke-width 160ms ease;
+  }
+
+  :global(.lineageNodeInteractive:hover rect),
+  :global(.lineageNodeInteractive:hover polygon),
+  :global(.lineageNodeActive rect),
+  :global(.lineageNodeActive polygon) {
+    filter: drop-shadow(0 8px 18px rgba($color-primary, 0.18));
+    stroke: $color-primary !important;
+    stroke-width: 3px !important;
+  }
+}
+
+.lineageLogicPanel {
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  display: grid;
+  gap: $space-3;
+  padding: $space-4;
+
+  > header {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+
+    strong {
+      color: $color-text;
+      font-size: 1rem;
+    }
+  }
+
+  > div {
+    display: grid;
+    gap: $space-2;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  }
+
+  article {
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-xs;
+    display: grid;
+    gap: $space-1;
+    min-width: 0;
+    padding: $space-3;
+  }
+
+  span {
+    color: $color-primary;
+    font-size: 0.75rem;
+    font-weight: $font-weight-semibold;
+    text-transform: uppercase;
+  }
+
+  strong {
+    color: $color-text;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    color: $color-text-muted;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+}
+
+.lineageNodeDetails {
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  display: grid;
+  gap: $space-4;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
+  padding: $space-4;
+}
+
+.lineageNodeSummary {
+  display: grid;
+  gap: $space-3;
+
+  > span {
+    color: $color-primary;
+    font-size: 0.82rem;
+    font-weight: $font-weight-semibold;
+    text-transform: uppercase;
+  }
+
+  h3 {
+    color: $color-text;
+    font-size: 1.16rem;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    color: $color-text-muted;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  dl {
+    display: grid;
+    gap: $space-2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+  }
+
+  dl div {
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-xs;
+    padding: $space-3;
+  }
+
+  dt {
+    color: $color-text-muted;
+    font-size: 0.78rem;
+    font-weight: $font-weight-semibold;
+    text-transform: uppercase;
+  }
+
+  dd {
+    color: $color-text;
+    font-weight: $font-weight-semibold;
+    margin: $space-1 0 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.lineageNodeContext {
+  display: grid;
+  gap: $space-3;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  > div {
+    border: 1px solid $color-border;
+    border-radius: $radius-xs;
+    padding: $space-3;
+  }
+
+  strong {
+    color: $color-text;
+    display: block;
+    font-size: 0.9rem;
+    margin-bottom: $space-2;
+  }
+
+  p {
+    color: $color-text-muted;
+    margin: 0;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    background: $color-primary-soft;
+    border: 1px solid rgba($color-primary, 0.2);
+    border-radius: 999px;
+    color: $color-text;
+    font-size: 0.84rem;
+    font-weight: $font-weight-medium;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    padding: 0.24rem $space-2;
+  }
+}
+
+.lineageNodePicker {
+  border-top: 1px solid $color-border;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  grid-column: 1 / -1;
+  padding-top: $space-4;
+
+  button {
+    background: $color-white;
+    border: 1px solid $color-border-strong;
+    border-radius: $radius-xs;
+    color: $color-text;
+    cursor: pointer;
+    display: inline-grid;
+    font: inherit;
+    gap: 0.1rem;
+    max-width: 16rem;
+    min-height: 2.75rem;
+    padding: $space-2 $space-3;
+    text-align: left;
+
+    span {
+      color: $color-text-muted;
+      font-size: 0.72rem;
+      font-weight: $font-weight-semibold;
+      text-transform: uppercase;
+    }
+  }
+}
+
+.activeLineageNodeButton {
+  border-color: $color-primary !important;
+  box-shadow: 0 0 0 2px rgba($color-primary, 0.13);
+  color: $color-primary !important;
+}
+
+.mermaidCode {
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  color: $color-text;
+  margin: 0;
+  min-height: 24rem;
+  overflow: auto;
+  padding: $space-4;
+
+  code {
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+    line-height: 1.55;
+    white-space: pre;
+  }
+}
+
+.zoomValue {
+  color: $color-text-muted;
+  font-size: 0.9rem;
+  font-weight: $font-weight-semibold;
+  min-width: 3rem;
+  text-align: right;
+}
+
+.lineageCanvas {
+  max-width: 100%;
+  min-height: 25rem;
+  overflow: auto;
+  position: relative;
+  transform-origin: top left;
+  transition: transform 160ms ease;
+}
+
+.lineageEdges {
+  color: $color-text-muted;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  position: absolute;
+
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.2;
+  }
+}
+
+.lineageNode {
+  align-items: center;
+  background: $color-white;
+  border: 1px solid $color-border-strong;
+  border-radius: $radius-xs;
+  color: $color-text;
+  display: inline-flex;
+  gap: $space-3;
+  min-height: 4rem;
+  padding: 0 $space-4;
+  position: absolute;
+  width: clamp(10rem, 19vw, 14rem);
+
+  svg {
+    color: $color-primary;
+    flex: 0 0 auto;
+  }
+
+  strong {
+    line-height: 1.25;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.sourceCustomers {
+  left: 4%;
+  top: 2.2rem;
+}
+
+.sourceOrders {
+  left: 4%;
+  top: 8.6rem;
+}
+
+.sourceProducts {
+  left: 4%;
+  top: 17.2rem;
+}
+
+.joinNode {
+  border-color: rgba($color-primary, 0.55);
+  left: 37%;
+  top: 4.6rem;
+
+  svg {
+    color: #4f46e5;
+  }
+}
+
+.filterNode {
+  border-color: rgba($color-warning, 0.7);
+  left: 37%;
+  top: 17.2rem;
+
+  svg {
+    color: $color-warning;
+  }
+}
+
+.targetNode {
+  border-color: rgba($color-success, 0.7);
+  left: 72%;
+  top: 10.6rem;
+
+  svg {
+    color: $color-success;
+  }
+}
+
+.anomalyCallout {
+  align-items: flex-start;
+  background: $color-warning-soft;
+  border: 1px solid rgba($color-warning, 0.58);
+  border-radius: $radius-xs;
+  display: flex;
+  gap: $space-4;
+  padding: $space-4;
+
+  > svg {
+    color: $color-warning;
+    flex: 0 0 auto;
+  }
+
+  strong {
+    color: $color-text;
+  }
+
+  ul {
+    color: $color-text;
+    display: grid;
+    gap: $space-2;
+    margin: $space-2 0 0;
+    padding-left: $space-5;
+  }
+}
+
+.lineageFooter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  justify-content: flex-end;
+
+  button {
+    align-items: center;
+    background: $color-white;
+    border: 1px solid $color-primary;
+    border-radius: $radius-xs;
+    color: $color-primary;
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    gap: $space-2;
+    min-height: 2.85rem;
+    padding: 0 $space-4;
+  }
+}
+
+.richPhase {
+  display: grid;
+  gap: $space-5;
+}
+
+.draftDocumentPane {
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  max-height: min(42rem, 70vh);
+  overflow: auto;
+  padding: $space-5;
+}
+
+.richSection {
+  border-top: 1px solid $color-border;
+  display: grid;
+  gap: $space-3;
+  padding-top: $space-4;
+
+  &:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  h2 {
+    align-items: center;
+    color: $color-text;
+    display: inline-flex;
+    font-size: 1.08rem;
+    gap: $space-2;
+    margin: 0;
+
+    svg {
+      color: $color-primary;
+      flex: 0 0 auto;
+    }
+  }
+}
+
+.stackTable {
+  border: 1px solid $color-border-strong;
+  border-radius: $radius-xs;
+  display: grid;
+  overflow: hidden;
+
+  > div {
+    display: grid;
+    grid-template-columns: minmax(9rem, 0.24fr) minmax(11rem, 0.28fr) minmax(18rem, 1fr);
+
+    &:not(:last-child) {
+      border-bottom: 1px solid $color-border;
+    }
+
+    &:first-child {
+      background: $color-surface;
+    }
+  }
+
+  strong,
+  span {
+    color: $color-text;
+    min-width: 0;
+    padding: $space-3 $space-4;
+
+    &:not(:last-child) {
+      border-right: 1px solid $color-border;
+    }
+  }
+}
+
+.targetOptionTable {
+  > div {
+    grid-template-columns: minmax(4rem, 0.16fr) minmax(13rem, 0.42fr) minmax(13rem, 0.46fr) minmax(18rem, 1fr);
+  }
+}
+
+.compactList {
+  color: $color-text;
+  display: grid;
+  gap: $space-2;
+  margin: 0;
+  padding-left: $space-6;
+}
+
+.redesignList {
+  display: grid;
+  gap: $space-3;
+  max-height: min(30rem, 56vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-right: $space-2;
+
+  article {
+    border: 1px solid $color-border;
+    border-radius: $radius-xs;
+    display: grid;
+    gap: $space-3;
+    padding: $space-4;
+  }
+}
+
+.redesignIssue {
+  align-items: flex-start;
+  display: grid;
+  gap: $space-3;
+  grid-template-columns: auto minmax(0, 1fr);
+
+  svg {
+    color: $color-warning;
+    margin-top: 0.1rem;
+  }
+
+  span,
+  strong {
+    display: block;
+  }
+
+  span {
+    color: $color-text-muted;
+    font-size: 0.75rem;
+    font-weight: $font-weight-semibold;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  strong {
+    color: $color-text;
+    font-size: 0.98rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+}
+
+.redesignRecommendation {
+  background: $color-surface;
+  border-radius: $radius-xs;
+  display: grid;
+  gap: $space-1;
+  padding: $space-3;
+
+  span {
+    color: $color-text-muted;
+    font-size: 0.75rem;
+    font-weight: $font-weight-semibold;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  p {
+    color: $color-text;
+    line-height: 1.5;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.riskTable {
+  display: grid;
+  gap: $space-3;
+  max-height: min(34rem, 60vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-right: $space-2;
+
+  article {
+    border: 1px solid $color-border;
+    border-radius: $radius-xs;
+    display: grid;
+    gap: $space-2;
+    padding: $space-4;
+  }
+
+  span {
+    align-items: center;
+    display: inline-flex;
+    font-weight: $font-weight-semibold;
+    gap: $space-2;
+    width: fit-content;
+
+    &::before {
+      border-radius: 50%;
+      content: '';
+      height: 0.68rem;
+      width: 0.68rem;
+    }
+  }
+
+  strong {
+    color: $color-text;
+    display: block;
+    font-weight: $font-weight-medium;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+}
+
+.riskHIGH span {
+  color: $color-danger;
+
+  &::before {
+    background: $color-danger;
+  }
+}
+
+.riskMEDIUM span {
+  color: $color-warning;
+
+  &::before {
+    background: $color-warning;
+  }
+}
+
+.riskLOW span {
+  color: $color-success;
+
+  &::before {
+    background: $color-success;
+  }
+}
+
+.planTabs {
+  border-bottom: 1px solid $color-border;
+  display: flex;
+  gap: $space-5;
+  overflow-x: auto;
+
+  button {
+    background: transparent;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    color: $color-text-muted;
+    cursor: pointer;
+    flex: 0 0 auto;
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    min-height: 2.9rem;
+    padding: 0 $space-3;
+  }
+}
+
+.activePlanTab {
+  border-bottom-color: $color-primary !important;
+  color: $color-primary !important;
+}
+
+.roadmapList {
+  display: grid;
+  gap: $space-4;
+
+  article {
+    display: grid;
+    gap: $space-3;
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+    position: relative;
+
+    &:not(:last-child)::after {
+      background: rgba($color-primary, 0.35);
+      content: '';
+      height: calc(100% + #{$space-4});
+      left: 1.22rem;
+      position: absolute;
+      top: 2.35rem;
+      width: 2px;
+    }
+
+    > span {
+      align-items: center;
+      background: $color-primary;
+      border-radius: 50%;
+      color: $color-white;
+      display: inline-flex;
+      font-weight: $font-weight-semibold;
+      height: 2rem;
+      justify-content: center;
+      position: relative;
+      width: 2rem;
+      z-index: 1;
+    }
+  }
+
+  header {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-4;
+
+    strong {
+      color: $color-text;
+      font-size: 1rem;
+    }
+
+    em {
+      color: $color-text-muted;
+      font-style: normal;
+      font-weight: $font-weight-medium;
+    }
+  }
+
+  ul {
+    color: $color-text;
+    display: grid;
+    gap: $space-1;
+    margin: $space-2 0 0;
+    padding-left: $space-5;
+  }
+}
+
+.diagramCanvas {
+  align-items: center;
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  display: grid;
+  gap: $space-4;
+  grid-template-columns: minmax(8rem, 1fr) auto minmax(8rem, 1fr) auto minmax(8rem, 1fr) auto minmax(8rem, 1fr);
+  min-height: 9.5rem;
+  padding: $space-5;
+
+  > svg {
+    color: $color-text-muted;
+    justify-self: center;
+  }
+
+  article {
+    align-items: center;
+    border: 1px solid $color-border-strong;
+    border-radius: $radius-xs;
+    color: $color-text;
+    display: inline-flex;
+    gap: $space-3;
+    justify-content: center;
+    min-height: 3.6rem;
+    padding: $space-3;
+
+    svg {
+      color: $color-primary;
+      flex: 0 0 auto;
+    }
+  }
+}
+
+.composerConnector {
+  grid-column: 5;
+  justify-self: center;
+  transform: rotate(90deg);
+}
+
+.composerNode {
+  grid-column: 5;
+  justify-self: center;
+  width: min(100%, 20rem);
+
+  svg {
+    color: $color-warning !important;
+  }
+}
+
+.artifactHeader {
+  align-items: center;
+  display: flex;
+  gap: $space-4;
+  justify-content: space-between;
+
+  h2 {
+    border-bottom: 3px solid $color-primary;
+    color: $color-text;
+    font-size: 1.25rem;
+    margin: 0;
+    padding-bottom: $space-1;
+  }
+
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-3;
+    justify-content: flex-end;
+  }
+
+  button {
+    align-items: center;
+    background: $color-white;
+    border: 1px solid $color-border-strong;
+    border-radius: $radius-xs;
+    color: $color-text;
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    gap: $space-2;
+    min-height: 2.75rem;
+    padding: 0 $space-3;
+  }
+}
+
+.artifactWorkspace {
+  border: 1px solid $color-border;
+  border-radius: $radius-xs;
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.32fr) minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.artifactTreeTitle {
+  border-bottom: 3px solid $color-primary;
+  color: $color-text;
+  font-size: 1.05rem;
+  justify-self: start;
+  margin: 0 0 $space-2;
+  padding-bottom: $space-1;
+}
+
+.artifactTreeTitle + h3 {
+  margin-top: 0;
+}
+
+.artifactTree {
+  border-right: 1px solid $color-border;
+  display: grid;
+  gap: $space-2;
+  align-content: start;
+  overflow: visible;
+  padding: $space-5;
+
+  h3,
+  button,
+  span {
+    align-items: center;
+    color: $color-text;
+    display: inline-flex;
+    gap: $space-2;
+  }
+
+  h3 {
+    font-size: 0.95rem;
+    margin: $space-3 0 $space-1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  button {
+    background: transparent;
+    border: 0;
+    border-radius: $radius-xs;
+    cursor: pointer;
+    font: inherit;
+    justify-content: flex-start;
+    line-height: 1.35;
+    max-width: 100%;
+    min-height: 2rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: 0 $space-2 0 $space-6;
+    text-align: left;
+    white-space: normal;
+    width: 100%;
+    word-break: break-word;
+
+    &:hover {
+      background: $color-primary-soft;
+    }
+  }
+
+  span {
+    padding-left: $space-6;
+  }
+
+  svg {
+    color: $color-primary;
+    flex: 0 0 auto;
+  }
+}
+
+.fileStatusOk {
+  color: $color-success !important;
+}
+
+.fileStatusWarning {
+  color: $color-warning !important;
+}
+
+.activeArtifactFile {
+  background: $color-primary-soft !important;
+  color: $color-primary !important;
+  font-weight: $font-weight-semibold !important;
+}
+
+.artifactPreview {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  min-height: 0;
+  overflow: hidden;
+  padding: $space-5;
+
+  h3 {
+    border-bottom: 3px solid $color-primary;
+    color: $color-text;
+    font-size: 1.08rem;
+    justify-self: start;
+    margin: 0;
+    padding-bottom: $space-1;
+  }
+
+  pre {
+    background: $color-surface;
+    border: 1px solid $color-border-strong;
+    border-radius: $radius-xs;
+    color: $color-text;
+    flex: 1 1 auto;
+    margin: 0;
+    min-height: 0;
+    overflow: auto;
+    padding: $space-4;
+  }
+
+  code {
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    white-space: pre;
+  }
+
+  section {
+    border-top: 1px solid $color-border;
+    display: grid;
+    flex: 0 0 auto;
+    gap: $space-2;
+    padding-top: $space-3;
+  }
+
+  h4 {
+    color: $color-text;
+    font-size: 1rem;
+    margin: 0;
+  }
+
+  ul {
+    color: $color-text;
+    display: grid;
+    gap: $space-2;
+    margin: 0;
+    padding-left: $space-5;
+  }
+}
+
+.phaseActions {
+  border-top: 1px solid $color-border;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  justify-content: flex-end;
+  padding-top: $space-4;
+
+  button {
+    align-items: center;
+    border-radius: $radius-xs;
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    gap: $space-2;
+    min-height: 2.85rem;
+    padding: 0 $space-5;
+
+    &:first-child {
+      background: $color-white;
+      border: 1px solid $color-primary;
+      color: $color-primary;
+    }
+
+    &:last-child {
+      background: $color-primary;
+      border: 1px solid $color-primary;
+      color: $color-white;
+    }
+  }
+}
+
+.artifactList button,
+.detailModal > header button,
+.headerActions button,
+.documentationHeaderMeta button,
+.docDecisionActions button,
+.documentFooter button,
+.findingActions button,
+.reportPagination button,
+.lineageGraphHeader button,
+.lineageNodePicker button,
+.lineageFooter button,
+.artifactHeader button,
+.artifactEditorFooter button,
+.phaseActions button {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.artifactList button:not(:disabled):hover,
+.detailModal > header button:not(:disabled):hover,
+.headerActions button:not(:disabled):hover,
+.documentationHeaderMeta button:not(:disabled):hover,
+.docDecisionActions button:not(:disabled):hover,
+.documentFooter button:not(:disabled):hover,
+.findingActions button:not(:disabled):hover,
+.reportPagination button:not(:disabled):hover,
+.lineageGraphHeader button:not(:disabled):hover,
+.lineageNodePicker button:not(:disabled):hover,
+.lineageFooter button:not(:disabled):hover,
+.artifactHeader button:not(:disabled):hover,
+.artifactEditorFooter button:not(:disabled):hover,
+.phaseActions button:not(:disabled):hover {
+  background: $color-primary-soft;
+  border-color: $color-primary;
+  box-shadow: $shadow-xs;
+  color: $color-primary;
+  transform: translateY(-1px);
+}
+
+.docDecisionActions button:first-child:not(:disabled):hover {
+  background: rgba($color-success, 0.08);
+  border-color: $color-success;
+  color: $color-success;
+}
+
+.reportPagination button:last-child:not(:disabled):hover,
+.phaseActions button:last-child:not(:disabled):hover {
+  background: $color-primary-strong;
+  border-color: $color-primary-strong;
+  box-shadow: $shadow-sm;
+  color: $color-white;
+}
+
+.artifactList button:focus-visible,
+.detailModal > header button:focus-visible,
+.headerActions button:focus-visible,
+.documentationHeaderMeta button:focus-visible,
+.docDecisionActions button:focus-visible,
+.documentFooter button:focus-visible,
+.findingActions button:focus-visible,
+.reportPagination button:focus-visible,
+.lineageGraphHeader button:focus-visible,
+.lineageNodePicker button:focus-visible,
+.lineageFooter button:focus-visible,
+.artifactHeader button:focus-visible,
+.artifactEditorFooter button:focus-visible,
+.phaseActions button:focus-visible {
+  box-shadow: 0 0 0 3px rgba($color-primary, 0.18);
+  outline: 0;
+}
+
+.artifactList button:not(:disabled):active,
+.detailModal > header button:not(:disabled):active,
+.headerActions button:not(:disabled):active,
+.documentationHeaderMeta button:not(:disabled):active,
+.docDecisionActions button:not(:disabled):active,
+.documentFooter button:not(:disabled):active,
+.findingActions button:not(:disabled):active,
+.reportPagination button:not(:disabled):active,
+.lineageGraphHeader button:not(:disabled):active,
+.lineageNodePicker button:not(:disabled):active,
+.lineageFooter button:not(:disabled):active,
+.artifactHeader button:not(:disabled):active,
+.artifactEditorFooter button:not(:disabled):active,
+.phaseActions button:not(:disabled):active {
+  box-shadow: none;
+  transform: translateY(0);
+}
+
+.phaseBreadcrumb button,
+.segmented button,
+.documentationTabs button,
+.analysisTabs button,
+.planTabs button,
+.artifactTree button {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.phaseBreadcrumb button:hover,
+.phaseBreadcrumb button:focus-visible {
+  color: $color-primary-strong;
+  outline: 0;
+  text-decoration: underline;
+}
+
+.segmented button:not(.selectedSegment):hover,
+.segmented button:not(.selectedSegment):focus-visible,
+.documentationTabs button:hover,
+.documentationTabs button:focus-visible,
+.analysisTabs button:hover,
+.analysisTabs button:focus-visible,
+.planTabs button:hover,
+.planTabs button:focus-visible,
+.artifactTree button:hover,
+.artifactTree button:focus-visible {
+  background: $color-primary-soft;
+  color: $color-primary;
+  outline: 0;
+}
+
+@media (max-width: 1080px) {
+  .statusGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workflowFlow {
+    grid-template-columns: repeat(2, minmax(11.5rem, 1fr));
+  }
+
+  .diagramCanvas {
+    grid-template-columns: 1fr;
+
+    > svg {
+      transform: rotate(90deg);
+    }
+  }
+
+  .composerConnector,
+  .composerNode {
+    grid-column: auto;
+  }
+
+  .composerNode {
+    width: 100%;
+  }
+
+  .stageConnector {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .topbar,
+  .detailHeader,
+  .phaseHeader,
+  .actionRequired,
+  .errorPanel {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .statusGrid,
+  .analysisMetricGrid,
+  .summaryCards,
+  .lineageNodeDetails,
+  .lineageNodeContext,
+  .documentationBody,
+  .splitPanel,
+  .decisionGrid,
+  .artifactWorkspace {
+    grid-template-columns: 1fr;
+  }
+
+  .headerActions,
+  .documentationHeaderMeta,
+  .phaseHeaderRight,
+  .mermaidPanel > header,
+  .lineageGraphHeader,
+  .reportPagination {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .phaseHeaderRight {
+    justify-items: stretch;
+  }
+
+  .analysisFilters,
+  .analysisFilters label,
+  .modalSearch,
+  .analysisSearch {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .analysisFilters select,
+  .modalSearch,
+  .analysisSearch {
+    max-width: none;
+    width: 100%;
+  }
+
+  .documentationToc {
+    border-bottom: 1px solid $color-border;
+    border-right: 0;
+    overflow: visible;
+  }
+
+  .documentPane {
+    max-height: none;
+    overflow: visible;
+    padding: $space-5;
+  }
+
+  .documentationBody {
+    height: auto;
+    min-height: auto;
+  }
+
+  .futureStateBriefBody {
+    height: min(78vh, 42rem);
+    min-height: 30rem;
+
+    .documentationToc {
+      max-height: 14rem;
+      overflow: auto;
+    }
+
+    .documentPane {
+      overflow: auto;
+    }
+  }
+
+  .futureStateSummaryHeader {
+    flex-direction: column;
+  }
+
+  .futureStateSummaryStats {
+    justify-content: flex-start;
+  }
+
+  .artifactList article {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .artifactActions {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+
+  .schemaPreview,
+  .lowConfidenceCallout {
+    max-width: none;
+  }
+
+  .documentFooter {
+    justify-content: stretch;
+
+    button {
+      flex: 1 1 10rem;
+    }
+  }
+
+  .findingCard {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .findingActions {
+    grid-column: 2;
+    justify-content: flex-start;
+
+    button {
+      flex: 1 1 10rem;
+    }
+  }
+
+  .lineageCanvas {
+    display: grid;
+    gap: $space-3;
+    min-height: 0;
+  }
+
+  .lineageEdges {
+    display: none;
+  }
+
+  .lineageNode {
+    position: static;
+    width: 100%;
+  }
+
+  .stackTable {
+    overflow-x: auto;
+
+    > div {
+      min-width: 43rem;
+    }
+  }
+
+  .riskTable article {
+    align-items: start;
+    gap: $space-2;
+    grid-template-columns: 1fr;
+    padding: $space-3;
+  }
+
+  .artifactHeader {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .artifactHeader div,
+  .phaseActions {
+    justify-content: stretch;
+
+    button {
+      justify-content: center;
+      flex: 1 1 10rem;
+    }
+  }
+
+  .artifactTree {
+    border-bottom: 1px solid $color-border;
+    border-right: 0;
+  }
+
+  .workflowFlow {
+    gap: $space-3;
+    grid-template-columns: 1fr;
+    padding: $space-1;
+  }
+
+  .stageCard {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    min-height: 5.8rem;
+  }
+
+  .stageConnector {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    left: auto;
+    margin: $space-1 0 $space-1 1.45rem;
+    min-height: 2.8rem;
+    position: static;
+    right: auto;
+    top: auto;
+    transform: none;
+    width: 1.8rem;
+
+    &::before {
+      border-left: 2px dotted currentColor;
+      border-top: 0;
+      flex-basis: 2rem;
+      min-width: 0;
+    }
+
+    svg {
+      margin-left: 0;
+      margin-top: $space-1;
+      transform: rotate(90deg);
+    }
+  }
+
+  .rowBreakConnector {
+    display: flex;
+    height: auto;
+    width: 1.8rem;
+
+    &::after {
+      display: none;
+    }
+
+    &::before {
+      height: auto;
+      position: static;
+      right: auto;
+      top: auto;
+    }
+
+    svg {
+      background: transparent;
+      left: auto;
+      position: static;
+      top: auto;
+      z-index: auto;
+    }
+  }
+
+  .actionRequired {
+    display: flex;
+  }
+
+  .simpleTable > div,
+  .keyValueGrid div {
+    grid-template-columns: 1fr;
+  }
+
+  .segmented {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .formActions,
+  .formActions button,
+  .primaryButton,
+  .refreshButton {
+    width: 100%;
+  }
+}

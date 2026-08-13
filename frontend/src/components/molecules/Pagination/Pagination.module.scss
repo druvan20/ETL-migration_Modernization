@@ -1,0 +1,94 @@
+.footer {
+  align-items: center;
+  display: flex;
+  gap: $space-5;
+  justify-content: space-between;
+  margin-top: $space-6;
+
+  p {
+    color: $color-text-muted;
+    font-size: 1rem;
+    margin: 0;
+  }
+}
+
+.pagination {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  justify-content: flex-end;
+
+  button {
+    align-items: center;
+    background: $color-white;
+    border: 1px solid $color-border;
+    border-radius: $radius-xs;
+    color: $color-text;
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-size: 1rem;
+    gap: $space-1;
+    justify-content: center;
+    min-height: 3rem;
+    min-width: 3rem;
+    padding: 0 $space-4;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      color 160ms ease,
+      transform 160ms ease;
+
+    &:not(:disabled):hover {
+      border-color: $color-primary;
+      box-shadow: $shadow-xs;
+      color: $color-primary;
+      transform: translateY(-1px);
+    }
+
+    &:not(:disabled):active {
+      box-shadow: none;
+      transform: translateY(0);
+    }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 3px rgba($color-primary, 0.18);
+      outline: 0;
+    }
+
+    &:disabled {
+      color: $color-text-muted;
+      cursor: not-allowed;
+      opacity: 0.75;
+      transform: none;
+    }
+  }
+
+  .active {
+    background: $color-primary;
+    border-color: $color-primary;
+    color: $color-white;
+
+    &:hover {
+      color: $color-white;
+    }
+  }
+
+  .next {
+    border-color: $color-primary;
+    color: $color-primary;
+  }
+}
+
+@media (max-width: 760px) {
+  .footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pagination {
+    justify-content: flex-start;
+  }
+}

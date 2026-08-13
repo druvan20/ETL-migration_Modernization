@@ -1,0 +1,67 @@
+.page {
+  display: grid;
+  gap: $space-6;
+}
+
+.header {
+  align-items: center;
+  display: flex;
+  gap: $space-5;
+  justify-content: space-between;
+
+  h1 {
+    color: $color-text;
+    font-size: clamp(1.55rem, 2.6vw, 2.05rem);
+    line-height: 1;
+    margin: 0;
+  }
+
+  button {
+    align-items: center;
+    background: $color-primary;
+    border: 0;
+    border-radius: $radius-xs;
+    box-shadow: $shadow-sm;
+    color: $color-white;
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-size: 0.98rem;
+    font-weight: $font-weight-medium;
+    gap: $space-3;
+    min-height: 3.15rem;
+    padding: 0 $space-6;
+    transition:
+      background-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease;
+  }
+
+  button:hover {
+    background: $color-primary-strong;
+    box-shadow: $shadow-md;
+    transform: translateY(-1px);
+  }
+
+  button:focus-visible {
+    box-shadow: 0 0 0 3px rgba($color-primary, 0.18), $shadow-sm;
+    outline: 0;
+  }
+
+  button:active {
+    box-shadow: $shadow-xs;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 620px) {
+  .header {
+    align-items: flex-start;
+    flex-direction: column;
+
+    button {
+      justify-content: center;
+      width: 100%;
+    }
+  }
+}

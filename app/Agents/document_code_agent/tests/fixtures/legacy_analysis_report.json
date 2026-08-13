@@ -1,0 +1,253 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "lar_2026_retail_txn_agg_v3",
+  "pipeline_id": "legacy_retail_txn_agg",
+  "generated_at_utc": "2026-06-17T22:14:33Z",
+  "generated_by": {
+    "agent_name": "AnalyseCodeAgent",
+    "agent_version": "0.3.1",
+    "llm_backbone": "claude-sonnet-4.7"
+  },
+  "legacy_sources": [
+    {
+      "file_id": "src_001",
+      "file_path": "ssis/POS_Ingest.dtsx",
+      "language": "ssis_dtsx",
+      "size_bytes": 184320,
+      "parser_used": "lxml_ssis_v2"
+    },
+    {
+      "file_id": "src_002",
+      "file_path": "sql/sp_StageTransactions.sql",
+      "language": "tsql",
+      "size_bytes": 24576,
+      "parser_used": "sqlglot_v23"
+    },
+    {
+      "file_id": "src_003",
+      "file_path": "python/enrich_customer_segments.py",
+      "language": "python",
+      "size_bytes": 18432,
+      "parser_used": "ast_v3.11"
+    },
+    {
+      "file_id": "src_004",
+      "file_path": "sql/sp_LoadReportingMart.sql",
+      "language": "tsql",
+      "size_bytes": 31744,
+      "parser_used": "sqlglot_v23"
+    }
+  ],
+  "transformation_steps": [
+    {
+      "step_id": "step_001",
+      "segment_id": "seg_01_ssis_ingest",
+      "source_file_id": "src_001",
+      "description": "Extract transactions from 14 POS source databases via OLE DB connections",
+      "operation_type": "extract",
+      "source_tables": ["POS01.dbo.Transactions", "POS02.dbo.Transactions"],
+      "target_tables": ["staging.raw_transactions"],
+      "filter_predicates": ["txn_date >= DATEADD(day, -1, GETDATE())"],
+      "evidence": {
+        "source_ref": "ssis/POS_Ingest.dtsx#DataFlowTask_01",
+        "line_range": [45, 312],
+        "confidence": "High",
+        "confidence_reason": "All connections explicit in XML"
+      }
+    },
+    {
+      "step_id": "step_002",
+      "segment_id": "seg_02_tsql_staging",
+      "source_file_id": "src_002",
+      "description": "Deduplicate raw transactions and compute effective_amount with currency conversion",
+      "operation_type": "filter+aggregate",
+      "source_tables": ["staging.raw_transactions", "ref.currency_rates"],
+      "target_tables": ["staging.clean_transactions"],
+      "filter_predicates": ["status != 'VOIDED'", "amount IS NOT NULL"],
+      "join_conditions": ["raw.currency_code = rates.currency_code AND raw.txn_date = rates.rate_date"],
+      "evidence": {
+        "source_ref": "sql/sp_StageTransactions.sql#L301-L380",
+        "line_range": [301, 380],
+        "confidence": "High",
+        "confidence_reason": "Pure set-based SQL"
+      }
+    },
+    {
+      "step_id": "step_003",
+      "segment_id": "seg_02_tsql_staging",
+      "source_file_id": "src_002",
+      "description": "Derive 'effective_amount_adjusted' using dynamic SQL based on region",
+      "operation_type": "custom",
+      "source_tables": ["staging.clean_transactions"],
+      "target_tables": ["staging.clean_transactions"],
+      "evidence": {
+        "source_ref": "sql/sp_StageTransactions.sql#L340-L355",
+        "line_range": [340, 355],
+        "confidence": "Low",
+        "confidence_reason": "Dynamic SQL with runtime-constructed formula"
+      }
+    },
+    {
+      "step_id": "step_004",
+      "segment_id": "seg_03_python_enrich",
+      "source_file_id": "src_003",
+      "description": "Enrich each transaction with customer loyalty tier and rolling 30-day spend",
+      "operation_type": "window",
+      "source_tables": ["staging.clean_transactions", "ref.customer_master"],
+      "target_tables": ["staging.enriched_transactions"],
+      "filter_predicates": ["loyalty_tier IS NOT NULL"],
+      "join_conditions": ["txn.customer_id = cust.customer_id"],
+      "aggregations": ["SUM(amount) OVER (PARTITION BY customer_id ORDER BY txn_ts ROWS BETWEEN 30 PRECEDING AND CURRENT ROW)"],
+      "evidence": {
+        "source_ref": "python/enrich_customer_segments.py#L42-L118",
+        "line_range": [42, 118],
+        "confidence": "High",
+        "confidence_reason": "AST-parsed pandas operations"
+      },
+      "anti_patterns_detected": [
+        {"pattern": "row_by_row_iteration", "severity": "High", "note": "iterrows over 2.4B rows"},
+        {"pattern": "silent_null_drop", "severity": "High", "note": "NULL loyalty_tier rows silently dropped"}
+      ]
+    },
+    {
+      "step_id": "step_005",
+      "segment_id": "seg_04_reporting_load",
+      "source_file_id": "src_004",
+      "description": "MERGE enriched transactions into monthly reporting mart with upsert semantics",
+      "operation_type": "merge",
+      "source_tables": ["staging.enriched_transactions"],
+      "target_tables": ["reporting.txn_mart_monthly"],
+      "join_conditions": ["target.txn_id = source.txn_id"],
+      "evidence": {
+        "source_ref": "sql/sp_LoadReportingMart.sql#L501-L560",
+        "line_range": [501, 560],
+        "confidence": "Medium",
+        "confidence_reason": "MERGE structure clear; partition strategy hardcoded"
+      }
+    }
+  ],
+  "data_lineage": {
+    "graph_format": "adjacency_list",
+    "nodes": [
+      {"id": "POS01..14.Transactions", "type": "source_table", "system": "SQL Server"},
+      {"id": "ref.currency_rates", "type": "reference_table", "system": "SQL Server"},
+      {"id": "ref.customer_master", "type": "reference_table", "system": "SQL Server"},
+      {"id": "staging.raw_transactions", "type": "staging_table", "system": "SQL Server"},
+      {"id": "staging.clean_transactions", "type": "staging_table", "system": "SQL Server"},
+      {"id": "staging.enriched_transactions", "type": "staging_table", "system": "SQL Server"},
+      {"id": "reporting.txn_mart_monthly", "type": "target_table", "system": "SQL Server"}
+    ],
+    "edges": [
+      {"from": "POS01..14.Transactions", "to": "staging.raw_transactions", "via_step": "step_001"},
+      {"from": "staging.raw_transactions", "to": "staging.clean_transactions", "via_step": "step_002"},
+      {"from": "ref.currency_rates", "to": "staging.clean_transactions", "via_step": "step_002"},
+      {"from": "staging.clean_transactions", "to": "staging.clean_transactions", "via_step": "step_003"},
+      {"from": "staging.clean_transactions", "to": "staging.enriched_transactions", "via_step": "step_004"},
+      {"from": "ref.customer_master", "to": "staging.enriched_transactions", "via_step": "step_004"},
+      {"from": "staging.enriched_transactions", "to": "reporting.txn_mart_monthly", "via_step": "step_005"}
+    ]
+  },
+  "business_rules": [
+    {
+      "rule_id": "br_001",
+      "description": "Voided transactions are excluded from all downstream aggregations",
+      "extraction_method": "ast_predicate_analysis",
+      "source_ref": "sql/sp_StageTransactions.sql#L312",
+      "confidence": "High"
+    },
+    {
+      "rule_id": "br_002",
+      "description": "Currency conversion uses same-day rate; falls back to previous business day if missing",
+      "extraction_method": "llm_semantic_analysis",
+      "source_ref": "sql/sp_StageTransactions.sql#L325-L334",
+      "confidence": "Medium"
+    },
+    {
+      "rule_id": "br_003",
+      "description": "Customers without a loyalty tier are dropped from enriched output (undocumented behaviour)",
+      "extraction_method": "ast_predicate_analysis",
+      "source_ref": "python/enrich_customer_segments.py#L78",
+      "confidence": "High",
+      "flagged_for_review": true
+    },
+    {
+      "rule_id": "br_004",
+      "description": "Rolling 30-day spend window is calendar days, not transaction count",
+      "extraction_method": "llm_semantic_analysis",
+      "source_ref": "python/enrich_customer_segments.py#L89-L97",
+      "confidence": "Medium"
+    },
+    {
+      "rule_id": "br_005",
+      "description": "PII fields (customer_email, customer_phone) flow through pipeline unmasked",
+      "extraction_method": "schema_analysis",
+      "source_ref": "ref.customer_master schema",
+      "confidence": "High",
+      "flagged_for_review": true
+    }
+  ],
+  "schema_inventory": [
+    {
+      "table": "staging.raw_transactions",
+      "column_count": 23,
+      "row_count_estimate": 2400000000,
+      "row_count_peak": 4100000000,
+      "key_columns": ["txn_id"],
+      "pii_columns": []
+    },
+    {
+      "table": "staging.clean_transactions",
+      "column_count": 25,
+      "row_count_estimate": 2390000000,
+      "key_columns": ["txn_id"],
+      "pii_columns": []
+    },
+    {
+      "table": "staging.enriched_transactions",
+      "column_count": 31,
+      "row_count_estimate": 2390000000,
+      "key_columns": ["txn_id"],
+      "pii_columns": ["customer_email", "customer_phone"]
+    },
+    {
+      "table": "reporting.txn_mart_monthly",
+      "column_count": 31,
+      "row_count_estimate": 2390000000,
+      "key_columns": ["txn_id"],
+      "pii_columns": ["customer_email", "customer_phone"]
+    }
+  ],
+  "execution_metadata": {
+    "frequency": "nightly_0200_utc",
+    "avg_runtime_minutes": 142,
+    "p99_runtime_minutes": 178,
+    "sla_minutes": 240,
+    "concurrency_observed": 6,
+    "evidence_source": "scheduler logs"
+  },
+  "anti_patterns_summary": {
+    "total_detected": 4,
+    "by_severity": {"High": 2, "Medium": 1, "Low": 1},
+    "details": [
+      {"pattern": "row_by_row_iteration", "location": "step_004", "severity": "High"},
+      {"pattern": "silent_null_drop", "location": "step_004", "severity": "High"},
+      {"pattern": "dynamic_sql", "location": "step_003", "severity": "Medium"},
+      {"pattern": "hardcoded_monthly_partition", "location": "step_005", "severity": "Low"}
+    ]
+  },
+  "error_handling_metadata": [
+    {"location": "ssis/POS_Ingest.dtsx", "pattern": "row_redirect_on_error", "behaviour": "Bad rows redirected to error.raw_transactions_errors"},
+    {"location": "sp_StageTransactions.sql", "pattern": "try_catch", "behaviour": "Logged to audit.error_log; transaction rolled back"},
+    {"location": "enrich_customer_segments.py", "pattern": "broad_except", "behaviour": "Errors logged to stdout; silent continuation"},
+    {"location": "sp_LoadReportingMart.sql", "pattern": "try_catch", "behaviour": "Logged; partial commit possible"}
+  ],
+  "coverage_metrics": {
+    "total_elements_identified": 187,
+    "elements_with_high_confidence": 152,
+    "elements_with_medium_confidence": 22,
+    "elements_with_low_confidence": 13,
+    "field_level_coverage_pct": 93.0,
+    "meets_threshold": true,
+    "threshold_pct": 90.0
+  }
+}

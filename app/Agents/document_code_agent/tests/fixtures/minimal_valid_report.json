@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "lar_minimal_001",
+  "pipeline_id": "minimal_pipeline",
+  "legacy_sources": [
+    {
+      "file_id": "src_001",
+      "file_path": "sql/tiny.sql",
+      "language": "tsql",
+      "size_bytes": 256,
+      "parser_used": "sqlglot_v23"
+    }
+  ],
+  "transformation_steps": [
+    {
+      "step_id": "step_001",
+      "source_file_id": "src_001",
+      "description": "Copy source.t1 into target.t1 with no transformation",
+      "operation_type": "copy",
+      "source_tables": ["source.t1"],
+      "target_tables": ["target.t1"],
+      "evidence": {
+        "source_ref": "sql/tiny.sql#L1-L20",
+        "line_range": [1, 20],
+        "confidence": "High"
+      }
+    }
+  ],
+  "data_lineage": {
+    "graph_format": "adjacency_list",
+    "nodes": [
+      {"id": "source.t1", "type": "source_table", "system": "SQL Server"},
+      {"id": "target.t1", "type": "target_table", "system": "SQL Server"}
+    ],
+    "edges": [
+      {"from": "source.t1", "to": "target.t1", "via_step": "step_001"}
+    ]
+  },
+  "schema_inventory": [
+    {"table": "source.t1", "column_count": 3, "key_columns": ["id"], "pii_columns": []},
+    {"table": "target.t1", "column_count": 3, "key_columns": ["id"], "pii_columns": []}
+  ],
+  "business_rules": [],
+  "execution_metadata": {
+    "frequency": "daily_0100_utc",
+    "avg_runtime_minutes": 2.0,
+    "sla_minutes": 15.0
+  },
+  "anti_patterns_summary": {"total_detected": 0, "by_severity": {}, "details": []},
+  "error_handling_metadata": [],
+  "coverage_metrics": {
+    "total_elements_identified": 4,
+    "elements_with_high_confidence": 4,
+    "field_level_coverage_pct": 100.0,
+    "meets_threshold": true,
+    "threshold_pct": 90.0
+  }
+}

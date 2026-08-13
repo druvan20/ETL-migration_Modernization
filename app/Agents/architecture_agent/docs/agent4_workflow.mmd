@@ -1,0 +1,90 @@
+flowchart TD
+    start([START])
+    end([END])
+
+    subgraph upstream["Upstream Agent / Orchestrator Inputs"]
+        global_state["MMISGlobalState snapshot"]
+        refs["Artifact refs: manifest, analysis report, technical spec, functional spec, tech-function spec, future-state brief"]
+        reviewer_pool["Human reviewer pool"]
+    end
+
+    subgraph agent4["Agent 4: Architecture Agent LangGraph"]
+        load_inputs["load_inputs<br/>Load upstream artifacts and derive artifact_dir"]
+        manifest_check{"manifest_ref exists?"}
+        derive_manifest["derive manifest.json<br/>From analysis_report_ref workflows"]
+        generate_blueprint["generate_blueprint<br/>Create migration blueprint JSON"]
+        generate_phased_plan["generate_phased_plan<br/>Draft phased migration plan fragment"]
+        generate_env_topology["generate_env_topology<br/>Draft target environment topology"]
+        generate_readiness["generate_implementation_readiness<br/>Preserve source-backed implementation constraints"]
+        generate_diagrams["generate_diagrams<br/>Create Mermaid architecture diagrams"]
+        generate_safety["generate_safety<br/>Define validation, rollback, and safety controls"]
+        generate_reasoning["generate_architecture_reasoning<br/>Capture architecture rationale"]
+        assemble_plan["assemble_plan<br/>Render migration_plan_md from fragments"]
+
+        critique_review["critique_review<br/>Deterministic + optional LLM pre-HITL review"]
+        critique_decision{"Critique approved?"}
+
+        persist_review_package["persist_review_package<br/>Write migration_plan_draft.md and review_manifest.json"]
+        hitl_review["hitl_review<br/>Human-in-the-loop approval gate"]
+        hitl_decision{"HITL approved?"}
+
+        prepare_regeneration["prepare_regeneration<br/>Validate comments and affected sections"]
+        regenerate_selected["regenerate_selected_sections<br/>Regenerate only rejected sections, then reassemble plan"]
+
+        generate_build_spec["generate_build_spec<br/>Create Agent 5 handoff build_spec.json"]
+        persist_final["persist_final_artifacts<br/>Write approved final artifacts"]
+        update_global["update_global_state<br/>Publish final refs back to MMISGlobalState"]
+    end
+
+    subgraph final_outputs["Final Approved Agent 4 Outputs"]
+        blueprint_ref["migration_blueprint.json"]
+        adrs_ref["architecture_decision_records.md"]
+        plan_ref["migration_plan.md"]
+        build_spec_ref["build_spec.json"]
+        architecture_diagram_ref["architecture_diagram.mmd"]
+        diagrams_ref["diagrams.json"]
+        final_manifest_ref["final_artifacts_manifest.json"]
+    end
+
+    global_state --> load_inputs
+    refs --> load_inputs
+    reviewer_pool --> hitl_review
+
+    start --> load_inputs
+    load_inputs --> manifest_check
+    manifest_check -- Yes --> generate_blueprint
+    manifest_check -- No --> derive_manifest
+    derive_manifest --> generate_blueprint
+    generate_blueprint --> generate_phased_plan
+    generate_phased_plan --> generate_env_topology
+    generate_env_topology --> generate_readiness
+    generate_readiness --> generate_diagrams
+    generate_diagrams --> generate_safety
+    generate_safety --> generate_reasoning
+    generate_reasoning --> assemble_plan
+    assemble_plan --> critique_review
+    critique_review --> critique_decision
+
+    critique_decision -- Yes --> persist_review_package
+    critique_decision -- No --> regenerate_selected
+    regenerate_selected --> critique_review
+
+    persist_review_package --> hitl_review
+    hitl_review --> hitl_decision
+    hitl_decision -- Yes --> generate_build_spec
+    hitl_decision -- No --> prepare_regeneration
+    prepare_regeneration --> regenerate_selected
+
+    generate_build_spec --> persist_final
+    persist_final --> update_global
+    update_global --> end
+
+    persist_final --> blueprint_ref
+    persist_final --> adrs_ref
+    persist_final --> plan_ref
+    persist_final --> build_spec_ref
+    persist_final --> architecture_diagram_ref
+    persist_final --> diagrams_ref
+    persist_final --> final_manifest_ref
+
+    final_manifest_ref --> update_global

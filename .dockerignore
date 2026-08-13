@@ -1,0 +1,18 @@
+# filename: .dockerignore
+__pycache__
+*.pyc
+*.pyo
+venv/
+.venv/
+.git
+.gitignore
+.env
+*.log
+.vscode
+.idea
+.pytest_cache
+.coverage
+dist/
+build/
+*.egg-info/
+.codex_tmp/

@@ -1,0 +1,162 @@
+.panel {
+  align-items: center;
+  background: rgba($color-white, 0.98);
+  border: 1px solid rgba($color-border, 0.86);
+  border-radius: $radius-lg;
+  box-shadow: $shadow-md;
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+  max-width: 44rem;
+  min-width: 0;
+  padding: clamp(3rem, 6vw, 4.5rem) clamp(2.25rem, 6vw, 5rem);
+  width: min(100%, 44rem);
+}
+
+.brandMark {
+  border-radius: $radius-sm;
+  box-shadow: 0 0.75rem 1.75rem rgba($color-primary, 0.18);
+  display: block;
+  height: 4.4rem;
+  object-fit: contain;
+  width: 4.4rem;
+}
+
+.brandBlock {
+  margin: $space-6 0 $space-8;
+  text-align: center;
+
+  h1 {
+    display: flex;
+    justify-content: center;
+    margin: 0;
+  }
+
+  p {
+    color: $color-text-muted;
+    font-size: clamp(1.15rem, 2vw, 1.32rem);
+    font-weight: $font-weight-medium;
+    letter-spacing: 0;
+    line-height: 1.35;
+    margin: $space-2 0 0;
+  }
+}
+
+.brandLogo {
+  display: block;
+  height: auto;
+  max-width: min(31rem, 82vw);
+  width: 100%;
+}
+
+.prompt {
+  align-items: center;
+  border-top: 1px solid $color-border;
+  display: flex;
+  gap: $space-3;
+  justify-content: space-between;
+  margin-bottom: $space-8;
+  padding-top: $space-6;
+  width: 100%;
+
+  strong {
+    color: $color-text;
+    font-size: 1.15rem;
+  }
+
+  span {
+    background: $color-primary-soft;
+    border: 1px solid rgba($color-primary, 0.18);
+    border-radius: 999px;
+    color: $color-primary;
+    font-size: 0.82rem;
+    font-weight: $font-weight-semibold;
+    padding: $space-1 $space-3;
+    white-space: nowrap;
+  }
+}
+
+.ssoButton {
+  font-size: 1.12rem;
+  gap: $space-4;
+  justify-content: center;
+  margin-bottom: $space-5;
+  min-height: 3.85rem;
+  padding-inline: $space-8;
+  width: 100%;
+
+  span {
+    min-width: 0;
+    text-align: center;
+  }
+
+  svg {
+    flex: 0 0 auto;
+  }
+}
+
+.ssoButton:hover {
+  background: $color-primary-strong;
+}
+
+.spinner {
+  animation: spin 900ms linear infinite;
+}
+
+.loadingText {
+  color: $color-text-muted;
+  font-weight: $font-weight-medium;
+  margin: -$space-2 0 $space-4;
+  text-align: center;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 520px) {
+  .panel {
+    padding: $space-6 $space-5;
+  }
+
+  .ssoButton {
+    gap: $space-3;
+    min-height: 3.5rem;
+    padding-inline: $space-4;
+  }
+
+  .prompt {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 360px) {
+  .panel {
+    padding-inline: $space-4;
+  }
+
+  .brandBlock {
+    margin-bottom: $space-6;
+  }
+
+  .ssoButton {
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-height: 680px) {
+  .panel {
+    padding-block: $space-6;
+  }
+
+  .brandBlock {
+    margin-bottom: $space-4;
+  }
+
+  .ssoButton {
+    margin-bottom: $space-5;
+  }
+}

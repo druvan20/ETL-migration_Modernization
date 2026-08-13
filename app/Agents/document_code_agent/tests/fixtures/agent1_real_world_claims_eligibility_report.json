@@ -1,0 +1,432 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "lar_2026_claims_eligibility_v1",
+  "pipeline_id": "legacy_claims_eligibility",
+  "generated_at_utc": "2026-06-28T03:15:20Z",
+  "generated_by": {
+    "agent_name": "AnalyseCodeAgent",
+    "agent_version": "0.4.0",
+    "llm_backbone": "gpt-4o"
+  },
+  "source_ingestion": {
+    "source_root": "git://internal/healthcare-claims-etl",
+    "commit_sha": "7f4c82a91cdd41f0ad2a8d9e14be1accc91a8d27",
+    "files_scanned": 32,
+    "files_parsed_successfully": 31,
+    "files_failed": 1,
+    "failure_details": [
+      {
+        "file_path": "archive/claims_eligibility_2017.bat",
+        "reason": "legacy_archive_excluded"
+      }
+    ]
+  },
+  "legacy_sources": [
+    {
+      "file_id": "src_001",
+      "file_path": "sql/extract_claims.sql",
+      "language": "tsql",
+      "size_bytes": 18240,
+      "checksum_sha256": "claims001",
+      "parser_used": "sqlglot_v23"
+    },
+    {
+      "file_id": "src_002",
+      "file_path": "plsql/member_eligibility_pkg.pks",
+      "language": "oracle_plsql",
+      "size_bytes": 28672,
+      "checksum_sha256": "claims002",
+      "parser_used": "sqlglot_oracle_v23"
+    },
+    {
+      "file_id": "src_003",
+      "file_path": "python/score_claim_risk.py",
+      "language": "python",
+      "size_bytes": 21120,
+      "checksum_sha256": "claims003",
+      "parser_used": "ast_v3.11"
+    },
+    {
+      "file_id": "src_004",
+      "file_path": "shell/load_adjudication_mart.sh",
+      "language": "shell",
+      "size_bytes": 8192,
+      "checksum_sha256": "claims004",
+      "parser_used": "bashlex_v0.18"
+    }
+  ],
+  "transformation_steps": [
+    {
+      "step_id": "step_001",
+      "segment_id": "seg_01_claim_extract",
+      "source_file_id": "src_001",
+      "description": "Extract approved and pending medical claims created during the previous processing day",
+      "operation_type": "extract",
+      "source_tables": ["ods.claim_header", "ods.claim_line"],
+      "target_tables": ["staging.claims_raw"],
+      "filter_predicates": ["claim_status IN ('APPROVED', 'PENDING')", "created_dt >= :batch_start_dt", "created_dt < :batch_end_dt"],
+      "join_conditions": ["claim_header.claim_id = claim_line.claim_id"],
+      "aggregations": [],
+      "pseudocode": "Read claim headers and lines for the batch window and persist raw claim rows.",
+      "evidence": {
+        "source_ref": "sql/extract_claims.sql#L14-L92",
+        "line_range": [14, 92],
+        "confidence": "High",
+        "confidence_reason": "SQL predicates and joins were statically resolved"
+      }
+    },
+    {
+      "step_id": "step_002",
+      "segment_id": "seg_02_member_eligibility",
+      "source_file_id": "src_002",
+      "description": "Join raw claims to member eligibility periods and reject claims outside active coverage windows",
+      "operation_type": "join",
+      "source_tables": ["staging.claims_raw", "ref.member_eligibility"],
+      "target_tables": ["staging.claims_eligible"],
+      "filter_predicates": ["service_dt BETWEEN eligibility_start_dt AND eligibility_end_dt", "coverage_status = 'ACTIVE'"],
+      "join_conditions": ["claims_raw.member_id = member_eligibility.member_id"],
+      "aggregations": [],
+      "pseudocode": "Join claims to active member coverage periods and keep only eligible claims.",
+      "evidence": {
+        "source_ref": "plsql/member_eligibility_pkg.pks#L102-L188",
+        "line_range": [102, 188],
+        "confidence": "High",
+        "confidence_reason": "Eligibility window logic is explicit in package cursor"
+      }
+    },
+    {
+      "step_id": "step_003",
+      "segment_id": "seg_03_provider_rollup",
+      "source_file_id": "src_002",
+      "description": "Aggregate eligible claim amounts by provider, service month, and line of business",
+      "operation_type": "aggregate",
+      "source_tables": ["staging.claims_eligible"],
+      "target_tables": ["staging.provider_monthly_claims"],
+      "filter_predicates": [],
+      "join_conditions": [],
+      "aggregations": ["SUM(allowed_amount)", "COUNT(DISTINCT claim_id)"],
+      "pseudocode": "Group eligible claims by provider, month, and business line.",
+      "evidence": {
+        "source_ref": "plsql/member_eligibility_pkg.pks#L211-L250",
+        "line_range": [211, 250],
+        "confidence": "High",
+        "confidence_reason": "GROUP BY expression and measures are statically resolved"
+      }
+    },
+    {
+      "step_id": "step_004",
+      "segment_id": "seg_04_risk_score",
+      "source_file_id": "src_003",
+      "description": "Calculate a claim risk score using diagnosis category, provider history, and allowed amount bands",
+      "operation_type": "custom",
+      "source_tables": ["staging.claims_eligible", "ref.provider_history"],
+      "target_tables": ["staging.claims_scored"],
+      "filter_predicates": [],
+      "join_conditions": ["claims_eligible.provider_id = provider_history.provider_id"],
+      "aggregations": [],
+      "pseudocode": "Apply deterministic risk scoring rules to eligible claims.",
+      "evidence": {
+        "source_ref": "python/score_claim_risk.py#L37-L146",
+        "line_range": [37, 146],
+        "confidence": "Medium",
+        "confidence_reason": "Python rules were AST parsed, but diagnosis category mapping is config-driven"
+      },
+      "anti_patterns_detected": [
+        {
+          "pattern": "row_by_row_iteration",
+          "severity": "High",
+          "note": "Risk score currently loops over claim records instead of vectorising rules"
+        }
+      ]
+    },
+    {
+      "step_id": "step_005",
+      "segment_id": "seg_05_mart_load",
+      "source_file_id": "src_004",
+      "description": "Load scored claims and provider monthly aggregates into the adjudication mart",
+      "operation_type": "load",
+      "source_tables": ["staging.claims_scored", "staging.provider_monthly_claims"],
+      "target_tables": ["mart.claims_adjudication"],
+      "filter_predicates": [],
+      "join_conditions": ["claims_scored.provider_id = provider_monthly_claims.provider_id"],
+      "aggregations": [],
+      "pseudocode": "Truncate-and-load current batch into mart.claims_adjudication.",
+      "evidence": {
+        "source_ref": "shell/load_adjudication_mart.sh#L22-L76",
+        "line_range": [22, 76],
+        "confidence": "High",
+        "confidence_reason": "Shell load command and target table are explicit"
+      }
+    }
+  ],
+  "column_lineage": [
+    {
+      "target_table": "staging.claims_raw",
+      "target_column": "claim_id",
+      "source_tables": ["ods.claim_header"],
+      "source_columns": ["claim_id"],
+      "transformation": "Direct copy",
+      "via_step": "step_001"
+    },
+    {
+      "target_table": "staging.claims_raw",
+      "target_column": "allowed_amount",
+      "source_tables": ["ods.claim_line"],
+      "source_columns": ["allowed_amount"],
+      "transformation": "Direct copy",
+      "via_step": "step_001"
+    },
+    {
+      "target_table": "staging.claims_eligible",
+      "target_column": "eligibility_status",
+      "source_tables": ["ref.member_eligibility"],
+      "source_columns": ["coverage_status"],
+      "transformation": "Set from active member coverage status",
+      "via_step": "step_002"
+    },
+    {
+      "target_table": "staging.provider_monthly_claims",
+      "target_column": "monthly_allowed_amount",
+      "source_tables": ["staging.claims_eligible"],
+      "source_columns": ["allowed_amount"],
+      "transformation": "SUM allowed amount by provider, month, and line of business",
+      "via_step": "step_003"
+    },
+    {
+      "target_table": "staging.claims_scored",
+      "target_column": "risk_score",
+      "source_tables": ["staging.claims_eligible", "ref.provider_history"],
+      "source_columns": ["diagnosis_category", "allowed_amount", "prior_denial_rate"],
+      "transformation": "Deterministic risk scoring rules",
+      "via_step": "step_004"
+    },
+    {
+      "target_table": "mart.claims_adjudication",
+      "target_column": "risk_score",
+      "source_tables": ["staging.claims_scored"],
+      "source_columns": ["risk_score"],
+      "transformation": "Direct load",
+      "via_step": "step_005"
+    }
+  ],
+  "data_lineage": {
+    "graph_format": "adjacency_list",
+    "nodes": [
+      {"id": "ods.claim_header", "type": "source_table", "system": "SQL Server"},
+      {"id": "ods.claim_line", "type": "source_table", "system": "SQL Server"},
+      {"id": "ref.member_eligibility", "type": "reference_table", "system": "Oracle"},
+      {"id": "ref.provider_history", "type": "reference_table", "system": "PostgreSQL"},
+      {"id": "staging.claims_raw", "type": "staging_table", "system": "SQL Server"},
+      {"id": "staging.claims_eligible", "type": "staging_table", "system": "Oracle"},
+      {"id": "staging.provider_monthly_claims", "type": "staging_table", "system": "Oracle"},
+      {"id": "staging.claims_scored", "type": "staging_table", "system": "Python"},
+      {"id": "mart.claims_adjudication", "type": "target_table", "system": "SQL Server"}
+    ],
+    "edges": [
+      {"from": "ods.claim_header", "to": "staging.claims_raw", "via_step": "step_001"},
+      {"from": "ods.claim_line", "to": "staging.claims_raw", "via_step": "step_001"},
+      {"from": "staging.claims_raw", "to": "staging.claims_eligible", "via_step": "step_002"},
+      {"from": "ref.member_eligibility", "to": "staging.claims_eligible", "via_step": "step_002"},
+      {"from": "staging.claims_eligible", "to": "staging.provider_monthly_claims", "via_step": "step_003"},
+      {"from": "staging.claims_eligible", "to": "staging.claims_scored", "via_step": "step_004"},
+      {"from": "ref.provider_history", "to": "staging.claims_scored", "via_step": "step_004"},
+      {"from": "staging.claims_scored", "to": "mart.claims_adjudication", "via_step": "step_005"},
+      {"from": "staging.provider_monthly_claims", "to": "mart.claims_adjudication", "via_step": "step_005"}
+    ]
+  },
+  "business_rules": [
+    {
+      "rule_id": "br_001",
+      "description": "Only approved or pending claims are included in the adjudication pipeline",
+      "extraction_method": "ast_predicate_analysis",
+      "source_ref": "sql/extract_claims.sql#L41",
+      "confidence": "High"
+    },
+    {
+      "rule_id": "br_002",
+      "description": "Claims are eligible only when service date falls inside an active coverage window",
+      "extraction_method": "ast_predicate_analysis",
+      "source_ref": "plsql/member_eligibility_pkg.pks#L118-L142",
+      "confidence": "High"
+    },
+    {
+      "rule_id": "br_003",
+      "description": "Provider monthly exposure is measured as total allowed amount and distinct claim count",
+      "extraction_method": "ast_predicate_analysis",
+      "source_ref": "plsql/member_eligibility_pkg.pks#L211-L250",
+      "confidence": "High"
+    },
+    {
+      "rule_id": "br_004",
+      "description": "Risk score uses diagnosis category, allowed amount band, and provider denial history",
+      "extraction_method": "llm_semantic_analysis",
+      "source_ref": "python/score_claim_risk.py#L70-L132",
+      "confidence": "Medium"
+    },
+    {
+      "rule_id": "br_005",
+      "description": "Member identifiers and diagnosis categories flow to the adjudication mart",
+      "extraction_method": "schema_analysis",
+      "source_ref": "mart.claims_adjudication schema",
+      "confidence": "High",
+      "flagged_for_review": true
+    }
+  ],
+  "schema_inventory": [
+    {
+      "table": "staging.claims_raw",
+      "column_count": 18,
+      "row_count_estimate": 650000000,
+      "row_count_peak": 1100000000,
+      "key_columns": ["claim_id", "claim_line_id"],
+      "pii_columns": ["member_id"]
+    },
+    {
+      "table": "staging.claims_eligible",
+      "column_count": 22,
+      "row_count_estimate": 610000000,
+      "row_count_peak": 1030000000,
+      "key_columns": ["claim_id", "claim_line_id"],
+      "pii_columns": ["member_id"]
+    },
+    {
+      "table": "staging.claims_scored",
+      "column_count": 27,
+      "row_count_estimate": 610000000,
+      "row_count_peak": 1030000000,
+      "key_columns": ["claim_id", "claim_line_id"],
+      "pii_columns": ["member_id", "diagnosis_category"]
+    },
+    {
+      "table": "mart.claims_adjudication",
+      "column_count": 35,
+      "row_count_estimate": 610000000,
+      "row_count_peak": 1030000000,
+      "key_columns": ["claim_id", "claim_line_id"],
+      "pii_columns": ["member_id", "diagnosis_category"]
+    }
+  ],
+  "execution_metadata": {
+    "frequency": "daily_0100_utc",
+    "avg_runtime_minutes": 96,
+    "p99_runtime_minutes": 138,
+    "sla_minutes": 180,
+    "concurrency_observed": 4,
+    "evidence_source": "Control-M logs 2026-01-01 to 2026-06-15",
+    "topological_order": ["step_001", "step_002", "step_003", "step_004", "step_005"],
+    "parallelisable_steps": ["step_003", "step_004"]
+  },
+  "stakeholders": [
+    {
+      "role": "Business Owner",
+      "name_or_team": "Claims Operations Lead",
+      "responsibility": "Sign-off on eligibility and adjudication outputs"
+    },
+    {
+      "role": "Data Steward",
+      "name_or_team": "Healthcare Data Governance",
+      "responsibility": "Member and diagnosis data classification"
+    },
+    {
+      "role": "Technical Owner",
+      "name_or_team": "Claims Data Engineering",
+      "responsibility": "Pipeline operation and migration implementation"
+    }
+  ],
+  "kpis": [
+    {
+      "name": "Eligible Claim Count",
+      "definition": "COUNT of claims passing active member coverage checks",
+      "consumed_by": "Claims Operations"
+    },
+    {
+      "name": "Provider Monthly Exposure",
+      "definition": "SUM allowed amount by provider, service month, and line of business",
+      "consumed_by": "Provider Analytics"
+    },
+    {
+      "name": "Risk Score Distribution",
+      "definition": "Distribution of deterministic claim risk scores by diagnosis category",
+      "consumed_by": "Fraud and Risk"
+    }
+  ],
+  "operational_requirements": [
+    {
+      "requirement": "Pipeline completion time",
+      "target": "by 04:00 UTC",
+      "current_performance": "03:18 UTC average, p99 03:48 UTC"
+    },
+    {
+      "requirement": "Backfill capability",
+      "target": "Last 36 months",
+      "current_performance": "Last 24 months retained"
+    },
+    {
+      "requirement": "Recovery time objective",
+      "target": "2 hours",
+      "current_performance": "3 hours observed in latest incident"
+    }
+  ],
+  "compliance_context": [
+    {
+      "regulation": "HIPAA",
+      "description": "Diagnosis category and member identifiers are treated as protected health information.",
+      "status": "Requires privacy review before migration design sign-off",
+      "owner": "Healthcare Privacy Office"
+    },
+    {
+      "regulation": "SOC2",
+      "description": "Claims mart access and operational controls require auditable change and access records.",
+      "status": "Control mapping required",
+      "owner": "Platform Governance"
+    }
+  ],
+  "migration_success_criteria": [
+    {
+      "criterion_id": "SC-001",
+      "description": "Eligible claim counts reconcile with legacy within 0.01% for 30 consecutive daily runs.",
+      "validation_method": "Parallel-run reconciliation report",
+      "owner": "Claims Operations Lead"
+    },
+    {
+      "criterion_id": "SC-002",
+      "description": "Risk scoring is implemented as distributed transformations with no row-by-row processing.",
+      "validation_method": "Code review and Spark execution profile",
+      "owner": "Claims Data Engineering"
+    },
+    {
+      "criterion_id": "SC-003",
+      "description": "PHI fields have approved masking, IAM, and audit controls before production cutover.",
+      "validation_method": "Privacy Office approval and access-control test evidence",
+      "owner": "Healthcare Privacy Office"
+    }
+  ],
+  "anti_patterns_summary": {
+    "total_detected": 2,
+    "by_severity": {"High": 1, "Medium": 1},
+    "details": [
+      {"pattern": "row_by_row_iteration", "location": "step_004", "severity": "High", "note": "Python scoring loop is not scalable"},
+      {"pattern": "truncate_reload", "location": "step_005", "severity": "Medium", "note": "Shell load performs full truncate before insert"}
+    ]
+  },
+  "dq_metadata": [
+    {"pattern": "member_eligibility_gap", "location": "step_002", "severity": "High", "note": "Claims outside active coverage are rejected"},
+    {"pattern": "row_by_row_iteration", "location": "step_004", "severity": "High", "note": "Risk scoring loop must be redesigned for distributed execution"},
+    {"pattern": "truncate_reload", "location": "step_005", "severity": "Medium", "note": "Full reload increases recovery risk"}
+  ],
+  "error_handling_metadata": [
+    {"location": "sql/extract_claims.sql", "pattern": "batch_window_guard", "behaviour": "Fails fast when batch dates are missing"},
+    {"location": "plsql/member_eligibility_pkg.pks", "pattern": "exception_with_audit_log", "behaviour": "Writes Oracle exception details to audit.claims_etl_error_log"},
+    {"location": "python/score_claim_risk.py", "pattern": "broad_except", "behaviour": "Logs failed claim_id and continues to next row"},
+    {"location": "shell/load_adjudication_mart.sh", "pattern": "exit_on_error", "behaviour": "set -e stops load after failed database command"}
+  ],
+  "coverage_metrics": {
+    "total_elements_identified": 214,
+    "elements_with_high_confidence": 181,
+    "elements_with_medium_confidence": 29,
+    "elements_with_low_confidence": 4,
+    "field_level_coverage_pct": 95.4,
+    "meets_threshold": true,
+    "threshold_pct": 90.0
+  }
+}

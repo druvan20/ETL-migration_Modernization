@@ -1,0 +1,19 @@
+__pycache__
+*.pyc
+.venv
+venv
+.git
+.env
+
+# Runtime workspaces are generated test/run output.
+workspace/*
+outputs/*
+
+# Phoenix local data
+.phoenix/
+phoenix.db
+
+# Codex scratch data
+.codex_tmp/
+agent5_runs/
+agent5_runs_test/
